@@ -41,6 +41,7 @@ export const navigation: NavSection[] = [
       { label: "Wallet Intelligence", href: "/onchain/wallets", phase: "extension" },
       { label: "Stablecoins", href: "/onchain/stablecoins", phase: "extension" },
       { label: "DeFi Protocols", href: "/onchain/defi", phase: "extension" },
+      { label: "DeFi Fees", href: "/defi-fees", phase: "extension" },
       { label: "DEX Liquidity", href: "/onchain/dex", phase: "extension" },
       { label: "Bridges", href: "/onchain/bridges", phase: "extension" },
       { label: "Contract Intelligence", href: "/onchain/contracts", phase: "extension" },
@@ -49,9 +50,11 @@ export const navigation: NavSection[] = [
   {
     title: "ACT",
     items: [
-      { label: "Dashboard", href: "/", phase: "core" },
+      { label: "Dashboard", href: "/dashboard", phase: "core" },
+      { label: "Chart Studio", href: "/chart-studio", phase: "core" },
       { label: "Decision Lab", href: "/decision-lab", phase: "core" },
       { label: "Backtest Studio", href: "/backtest-studio", phase: "core" },
+      { label: "Quant Lab", href: "/quant-lab", phase: "extension" },
       { label: "Opportunities", href: "/opportunities", phase: "core" },
       { label: "Assets", href: "/assets", phase: "core" },
       { label: "Support", href: "/support", phase: "core" },
