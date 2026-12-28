@@ -20,6 +20,6 @@ Show the v1.1 development and validation table: +1.8180% with 10 trades in devel
 
 ## 2:35–3:00 — Limits
 
-Show the data status: source rights and TCS action reconciliation are unverified; the strict data validator says not competition-ready. No strategy tuning followed the holdout. The detailed report includes monthly, quarterly and yearly returns, factor ablations, cost reconciliation and development/validation slippage sensitivity.
+Show the data status: source rights and TCS action reconciliation are unverified; the strict data validator says not competition-ready. Context panels with no configured providers show unavailable status instead of synthetic fixture values in this mode. No strategy tuning followed the holdout. The detailed report includes monthly, quarterly and yearly returns, factor ablations, cost reconciliation and development/validation slippage sensitivity.
 
 The demo API and web root returned HTTP 200 with the current v1.1 research result. Browser automation was unavailable, so no screenshot or visual inspection is claimed.

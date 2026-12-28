@@ -1,4 +1,4 @@
-"""Start the local GEOFLUX demo with explicitly labelled synthetic data."""
+"""Start the local GEOFLUX demo with an explicit market-data mode."""
 
 from __future__ import annotations
 
@@ -25,12 +25,16 @@ def research_registry_path(root: Path, config_path: Path | None = None) -> Path:
 
 
 def demo_environment(
-    root: Path, api_port: int, web_port: int, live_context: bool = False
+    root: Path,
+    api_port: int,
+    web_port: int,
+    live_context: bool = False,
+    research_data: bool = False,
 ) -> dict[str, str]:
     env = os.environ.copy()
     env.update(
         GEOFLUX_DATA_DIR=str(root / "data/demo"),
-        GEOFLUX_CONTEXT_FIXTURE="1",
+        GEOFLUX_CONTEXT_FIXTURE="0" if (live_context or research_data) else "1",
         GEOFLUX_REGISTRY=str(root / "reports/demo-runtime/research.sqlite"),
         GEOFLUX_CORS_ORIGINS=f"http://127.0.0.1:{web_port},http://localhost:{web_port}",
         NEXT_PUBLIC_GEOFLUX_API_BASE=f"http://127.0.0.1:{api_port}",
@@ -84,7 +88,7 @@ def main() -> int:
     parser.add_argument(
         "--live-context",
         action="store_true",
-        help="Use public context providers where available; TCS demo prices remain synthetic.",
+        help=("Use public providers; market prices follow the selected data mode."),
     )
     parser.add_argument(
         "--data-dir", help="Validated local data folder to show instead of demo fixture"
@@ -100,7 +104,13 @@ def main() -> int:
         parser.error("Install Node dependencies with npm ci in apps/web first.")
     if shutil.disk_usage(ROOT).free < 500 * 1024 * 1024:
         print("Warning: low disk space. Free space before starting Next.js.", file=sys.stderr)
-    env = demo_environment(ROOT, args.api_port, args.web_port, args.live_context)
+    env = demo_environment(
+        ROOT,
+        args.api_port,
+        args.web_port,
+        args.live_context,
+        research_data=bool(args.data_dir),
+    )
     data_dir = ROOT / "data/demo"
     if args.data_dir:
         data_dir = Path(args.data_dir).expanduser().resolve()

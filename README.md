@@ -77,6 +77,10 @@ The run applies the 2026-12-28 cost reference to every year; it does not claim e
 historical tariffs. It never interpolates missing market rows. Raw yfinance caches,
 research data and reports remain under ignored runtime paths.
 
+The no-argument launcher intentionally starts the synthetic workflow demo. The commands
+above build and start Yahoo research mode. Research mode disables contextual fixture
+feeds; providers without configured real sources show as unavailable.
+
 ```bash
 source .venv/bin/activate
 python -m pip install -e '.[dev]' yfinance

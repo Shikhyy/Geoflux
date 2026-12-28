@@ -7,6 +7,7 @@
 - Codex ran development and validation diagnostics, checked the GWCP/composite distributions, proposed one development-only BUY threshold change (0.40 to 0.30), and waited for the user's approval. The user approved; v1.1 changed no factor formula, weight, risk limit, exit rule, or fill rule.
 - Codex ran the locked holdout command once after the frozen strategy commit, then did no parameter changes. The holdout ablations were part of that single command. Development/validation slippage sensitivity was run separately; holdout slippage was not rerun.
 - Codex corrected the demo launcher's stale registry reuse by scoping generated research registries to a strategy-config hash. It reran the local API/web smoke check and confirmed the v1.1 development result was served.
+- Codex found that `--data-dir` still inherited synthetic context fixtures. Research mode now disables those fixtures; absent providers return `not_connected`. A regression test covers the mode selection.
 - Codex updated the project brief, demo script, risk and backtest reports, strategy/status docs and verification log. It did not send data-access requests or push to a remote.
 
 ## Errors and rejected assumptions
@@ -25,7 +26,7 @@
 
 ## Verification
 
-- Latest Python suite: 111 passed, one Starlette TestClient deprecation warning. Targeted engine/API/scripts Ruff check passed; Ruff format check reported 55 files already formatted; Mypy passed for 27 engine/API source files.
+- Latest Python suite: 112 passed, one Starlette TestClient deprecation warning. Targeted engine/API/scripts Ruff check passed; Ruff format check reported 55 files already formatted; Mypy passed for 27 engine/API source files.
 - Web: `npm ci` succeeded (394 packages); typecheck, lint, 13 tests and production build passed. Node emitted experimental type-stripping and module-type warnings.
 - Whole-repository Ruff reported 63 findings in the bundled `GEOFLUX_Data_Intelligence_Kit`; scoped product checks passed.
 - Research dataset build returned 2,202 sessions. Demo API health and data status returned HTTP 200, latest backtest reported v1.1 development metrics, and web root returned HTTP 200. No browser visual inspection was possible.
