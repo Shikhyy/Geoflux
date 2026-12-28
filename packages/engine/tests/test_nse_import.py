@@ -49,6 +49,13 @@ def test_tri_does_not_accept_price_index(tmp_path):
         session_date("01/02/2024")
 
 
+def test_tri_accepts_official_display_label_variant(tmp_path):
+    path = tmp_path / "tri.csv"
+    path.write_text("Index Name,Date,Total Returns Index\nNIFTY 50,02-Jan-2024,21000.5\n")
+    result = series_from_export(path, "tri")
+    assert result.to_dict("records") == [{"date": "2024-01-02", "tri_close": 21000.5}]
+
+
 def test_adjustment_preserves_dividend_share_basis():
     prices = pd.DataFrame(
         {
@@ -104,3 +111,52 @@ def test_import_requires_operator_authorization(tmp_path):
     with pytest.raises(ValueError, match="attest"):
         import_history({}, metadata, tmp_path / "output")
     assert not (tmp_path / "output").exists()
+
+
+def test_yahoo_candidate_cannot_be_attested_as_competition_data_without_permission(tmp_path):
+    import json
+
+    from geoflux_engine.nse_import import import_history
+
+    metadata = tmp_path / "metadata.json"
+    metadata.write_text(
+        json.dumps(
+            {
+                "data_mode": "historical",
+                "authorized_historical": True,
+                "corporate_actions_complete": True,
+                "corporate_actions_reconciled": True,
+                "corporate_action_reconciliation_evidence": "test evidence ref",
+                "rights_status": "unknown",
+                "competition_submission_permitted": False,
+                "dividend_basis": "ex_date_post_action_raw_share",
+                "sources": {"prices": {"source_url": "https://finance.yahoo.com/quote/TCS.NS"}},
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="Yahoo candidate files affect prices"):
+        import_history({}, metadata, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+def test_import_rejects_unreconciled_action_attestation(tmp_path):
+    import json
+
+    from geoflux_engine.nse_import import import_history
+
+    metadata = tmp_path / "metadata.json"
+    metadata.write_text(
+        json.dumps(
+            {
+                "data_mode": "historical",
+                "authorized_historical": True,
+                "corporate_actions_complete": True,
+                "corporate_actions_reconciled": False,
+                "rights_status": "official_authorized",
+                "competition_submission_permitted": True,
+                "dividend_basis": "ex_date_post_action_raw_share",
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="reconciled against independent evidence"):
+        import_history({}, metadata, tmp_path / "output")
