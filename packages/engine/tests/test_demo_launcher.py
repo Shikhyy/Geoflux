@@ -15,7 +15,13 @@ def test_live_context_keeps_prices_synthetic_and_enables_public_providers(tmp_pa
     env = demo_environment(tmp_path, 8765, 3000, live_context=True)
     assert env["GEOFLUX_DATA_DIR"] == str(tmp_path / "data/demo")
     assert env["GEOFLUX_CONTEXT_FIXTURE"] == "0"
-    assert set(env["GEOFLUX_CONTEXT_PROVIDERS"].split(",")) == {"gdelt", "defillama", "polymarket"}
+    assert set(env["GEOFLUX_CONTEXT_PROVIDERS"].split(",")) == {
+        "gdelt",
+        "worldbank",
+        "cftc",
+        "defillama",
+        "polymarket",
+    }
     monkeypatch.setenv("FRED_API_KEY", "test-only")
     assert "fred" in demo_environment(tmp_path, 8765, 3000, True)["GEOFLUX_CONTEXT_PROVIDERS"]
 
