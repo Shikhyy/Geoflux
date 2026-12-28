@@ -3,6 +3,29 @@
 The workspace contains no authorized historical dataset. The included `data/demo` and
 `data/research_fixture` are synthetic and cannot support competition results.
 
+## TejHQ candidate research
+
+TejHQ documents a keyless raw EOD endpoint at
+https://api.tejhq.dev/v1/ohlcv/nse/TCS. Its [data terms](https://tejhq.dev/data-terms)
+distinguish personal research from product or client use and state that exchange terms
+apply independently. The code licence does not grant data rights. Review both sets of
+terms for your intended use before downloading. For permitted personal research only
+run the following with the date of the latest completed session substituted.
+
+```bash
+python3 scripts/download_tej_tcs.py --to-date YYYY-MM-DD \
+  --out data/inbox/external/tej_candidate --personal-research
+```
+
+The downloader requires a new output directory, queries monthly, retains original
+response bytes and hashes, and rejects rows lacking TCS EQ/ISIN identity or valid
+OHLCV. The candidate manifest stays unverified. A failed request leaves an incomplete
+manifest and any captured responses for inspection. The candidate is not served by
+the API and cannot by itself establish competition readiness. Confirm actual response
+schema, independently verify sessions and corporate actions, and obtain licensed
+NIFTY TRI and India VIX inputs before any official import. Contact TejHQ and the
+exchange for written permission covering a public demo or product use.
+
 ## Obtain the files
 
 Use an authorized NSE/Nifty subscription or an export whose terms explicitly permit this
@@ -23,7 +46,9 @@ Place the following in a local ignored directory such as `data/inbox/source/`.
    (or TTL_TRD_QNTY). UDiFF requires TradDt, TckrSymb, SctySrs, ISIN, Src, Sgmt,
    OpnPric, HghPric, LwPric, ClsPric and TtlTradgVol.
 2. `nifty50_tri.csv` from [Nifty Indices Historical Data](https://www.niftyindices.com/reports/historical-data),
-   Total Returns Index Values, with Date, IndexName and Total Returns Index. Select NIFTY 50.
+   Total Returns Index Values, with Date, IndexName (or Index Name) and Total Returns Index.
+   Select NIFTY 50. The importer accepts both official display-label spellings and rejects
+   price-index or differently named series.
    Price index and net total return index are different series.
 3. `india_vix.csv` from NSE All Reports, Historical Data - India VIX, Date and Close.
    Confirm the export is India VIX in the source metadata.
@@ -40,10 +65,14 @@ Place the following in a local ignored directory such as `data/inbox/source/`.
    distributions with references. Header-only action/dividend files require verified absence.
 7. Original corporate-action exports or filings supporting items 5 and 6, supplied via
    `--corporate-evidence`. Keep the original evidence alongside the normalized action files.
-8. `metadata.json` with the actual source URLs, terms, series and UTC retrieval timestamps.
-   Start from [the template](examples/import_metadata.template.json). Set the two attestations
-   true only after checking authorization and complete action coverage. The importer cannot
-   independently establish licensing or the truth of an attestation.
+8. `metadata.json` with actual source URLs, terms, series and UTC retrieval timestamps.
+   Start from [the template](examples/import_metadata.template.json). Set authorization,
+   corporate-action coverage, independent action reconciliation evidence and competition
+   permission only after checking evidence. Record
+   an explicit rights status. The importer cannot independently establish licensing or the
+   truth of an attestation. Historical runs can be retained for personal research, while
+   Problem Statement readiness requires an eligible rights status and an explicit permission
+   for the competition submission.
 
 Use ISO dates, DD-MM-YYYY or DD-Mon-YYYY. The normalized action files must use ISO column
 names exactly as listed. Export daily data without filling missing values. The source metadata
@@ -71,6 +100,10 @@ The output must be new. Original bytes are copied to `raw/`, with SHA-256 and pr
 in `raw_provenance.json`. The importer validates identity, dates, finite values, duplicates,
 exact calendar alignment and OHLC relationships. It writes `validation_report.json` even
 when normalization fails. It never interpolates. A failed import has no usable manifest.
+Historical readiness requires an explicit reconciliation evidence reference. Yahoo Finance
+source rows are rejected as competition evidence unless the manifest records licensed-private
+status, submission permission and written provider permission; otherwise use independently
+authorized NSE/Nifty files.
 Inspect source samples and action adjustments independently before accepting the report.
 
 Prices and volume are adjusted to the final share basis for splits/bonuses only. Cash
@@ -79,3 +112,12 @@ evaluated session, since adjusted units would differ from tradable shares. Selec
 long dataset whose evaluated period follows the last split/bonus, or implement and validate
 a separately versioned point-in-time share ledger. Do not change the frozen strategy to
 work around this restriction. Dividend accrual uses ex-date rather than payment date.
+
+## Yahoo Finance candidate source
+
+The optional yfinance downloader is for local exploration and ingestion testing only. It
+is not an authorized substitute for NSE TCS/VIX or Nifty Indices TRI history, and its
+manifest is permanently unverified by default. Follow
+[the Yahoo research workflow](YAHOO_RESEARCH.md). The candidate is isolated below
+`data/inbox/external/`, is ignored by Git, and must not be passed to competition import,
+public API or demo assets.

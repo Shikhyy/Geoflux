@@ -2,6 +2,13 @@
   "data_mode": "historical",
   "authorized_historical": false,
   "corporate_actions_complete": false,
+  "corporate_actions_reconciled": false,
+  "corporate_action_reconciliation_evidence": "",
+  "rights_status": "unknown",
+  "competition_submission_permitted": false,
+  "competition_permission_evidence": "",
+  "source_reliability_status": "unverified",
+  "cost_evidence_status": "not_attached",
   "dividend_basis": "ex_date_post_action_raw_share",
   "sources": {
     "prices": {

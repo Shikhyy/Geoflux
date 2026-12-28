@@ -88,3 +88,7 @@ Do not use a generic `CAUSES` edge based solely on co-occurrence. Causal claims 
 ## 7. Failure isolation
 
 If GDELT is unavailable, the Decision Lab still works. If Etherscan is rate-limited, macro/news/market views still work. If market data is stale or incomplete, the Decision Lab disables new signals and reports the reason. Fail closed for the scored trading engine; fail visibly and locally for optional intelligence modules.
+
+## 8. Context provider adapters
+
+FastAPI owns provider requests and returns normalized, bounded records. `intelligence.py` contains event and prediction schemas, with macro adapters in `macro_providers.py`, DeFi snapshot storage in `defi_snapshots.py`, and on-demand Blockscout address lookup in `blockscout.py`. No contextual provider is imported by the deterministic strategy package. Provider snapshots and statuses are exposed through the existing context endpoints. The local DeFi cache uses SQLite and retained raw files. Public-serving rights checks run in the API route layer. See `docs/PROVIDER_STATUS.md` and `docs/DATA_RIGHTS_MATRIX.md`.

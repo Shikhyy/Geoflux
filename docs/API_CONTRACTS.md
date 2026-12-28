@@ -14,7 +14,7 @@ The FastAPI OpenAPI description is available at `/docs`. All simulation endpoint
 | GET /api/v1/backtests/{id}/metrics | Report metrics and data mode |
 | GET /api/v1/backtests/{id}/trades | Trade ledger with offset and limit |
 | GET /api/v1/backtests/{id}/risk-events | Execution and risk events |
-| GET /api/v1/decision/latest | Latest saved base-strategy decision or unavailable |
+| GET /api/v1/decision/latest | Most recent evaluated session from a saved base-strategy run, or unavailable |
 | POST /api/v1/diagnostics/ablation | Fixed factor comparisons on development or validation |
 | POST /api/v1/diagnostics/slippage | Fixed 5/10/20 bps comparisons on development or validation |
 | GET /api/v1/market/tcs | Daily observations excluding historical holdout |
@@ -26,8 +26,12 @@ The FastAPI OpenAPI description is available at `/docs`. All simulation endpoint
 | GET /api/v1/events/{id}/graph | Typed contextual relationships |
 | GET /api/v1/macro | Macro observations |
 | GET /api/v1/onchain | Read-only contextual observations |
+| GET /api/v1/onchain/{chain}/{address} | On-demand Blockscout balance snapshot for Ethereum or Base |
+| GET /api/v1/defi/{product} | Bounded DeFiLlama snapshot for chains, protocols, stablecoins, dex or fees |
 | GET /api/v1/prediction-markets | Read-only market discovery |
 | GET /api/v1/library/{kind} | Typed local research snapshots |
 | GET /api/v1/sources | Context source status |
 
 A run request contains `{"split":"development"}` or another allowed split. Final holdout execution is available only through the explicit CLI registration workflow. Provider responses carry data mode and status. A missing source returns an unavailable state. Historical data and final reports require the import and evaluation protocol.
+
+The decision endpoint returns the selected run ID and split. It excludes holdout and diagnostic runs from the terminal decision view. Saving an older development run does not replace a newer evaluated session. DeFi routes return a source URL, local retrieval time, raw response hash, freshness status and rights status. They do not provide block-level wallet or pool data.

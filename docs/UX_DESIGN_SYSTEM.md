@@ -90,7 +90,25 @@ If no provider is configured, show a connection/setup state rather than plausibl
 
 Use chart libraries appropriate to the task. If TradingView Lightweight Charts is included, follow its Apache 2.0 licence and required creator attribution/link. Do not imply TradingView market data is included with the library. Provide source/timeframe/adjustment metadata outside the chart.
 
-## 10. Visual QA checklist
+## 10. Public landing and workspace entry
+
+The root route presents an editorial landing page with an original GEOFLUX mark and a geographic data graphic. The terminal begins at `/dashboard` and retains all module routes. Its market monitor uses the configured TCS daily series, decision receipt and event feed. Missing data remains unavailable and synthetic mode is labeled.
+
+The static landing globe is an orthographic projection of Natural Earth land geometry distributed by world-atlas. Regenerate it with `node apps/web/scripts/render-geography.mjs`. The graphic shows geography without live events. The terminal’s interactive World Pulse remains available in Macro Map.
+
+## 11. Terminal workspace controls
+
+The terminal uses a persistent command line, function shortcuts, a daily observation tape and locally saved workspace tabs. Enter `HELP` for the function directory. `/` focuses the command line and Ctrl/Cmd+K searches functions, assets and events. Function keys shown in the shortcut bar open their respective views.
+
+The dashboard’s Layout control enables panel reordering and column resizing. Panels can be expanded individually. Layout and workspace tabs are saved in browser local storage. The daily tape is sourced from the configured TCS series and displays its session date and synthetic status when applicable.
+
+## 12. Chart Studio
+
+Chart Studio displays the configured daily TCS OHLCV series with candle and line views, zoom and pan, session inspection, horizontal levels, two-point trend lines, Fibonacci levels and optional SMA, EMA, RSI, MACD, ATR and volume studies. Drawings can be undone or cleared and remain in memory for the current view. Studies use available history and leave warm-up values unavailable. They are descriptive and never change the five-factor strategy.
+
+The read-only depth view accepts a manually supplied TCS CSV with `side,price,quantity` and requires source and observation time. It displays the supplied snapshot in memory for the current view. No live order book or trade prints are inferred from daily bars. The chart uses Lightweight Charts with TradingView attribution.
+
+## 13. Visual QA checklist
 
 - Does the layout feel like a workstation, not a marketing site?
 - Can a researcher scan 20+ rows without scrolling through oversized cards?
