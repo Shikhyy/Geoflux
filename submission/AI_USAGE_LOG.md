@@ -30,3 +30,9 @@
 - Whole-repository Ruff reported 63 findings in the bundled `GEOFLUX_Data_Intelligence_Kit`; scoped product checks passed.
 - Research dataset build returned 2,202 sessions. Demo API health and data status returned HTTP 200, latest backtest reported v1.1 development metrics, and web root returned HTTP 200. No browser visual inspection was possible.
 - No raw Yahoo CSVs were committed. No remote push was made. See [the detailed verification log](../docs/VERIFICATION_LOG.md).
+
+## Human reflection (complete before submission)
+
+- What engineering or modeling decision did I personally make after reviewing the evidence?
+- Which limitation most changes how I would present GEOFLUX to judges, and why?
+- What would I test next if I had another week and authorized data?
