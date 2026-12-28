@@ -37,6 +37,7 @@ export function AssetWorkspace({ overview = false }: { overview?: boolean }) {
   const tcs = assets.find((asset) => asset.id.toLowerCase() === "tcs" || asset.title.toLowerCase().includes("tcs") || asset.title.toLowerCase().includes("tata consultancy"));
   if (overview) return <div className="module-page">
     <div className="page-heading"><div><div className="eyebrow">ASSET OVERVIEW / EQUITY</div><h1>{tcs?.title ?? "TCS"}</h1><p>NSE India · Daily cash equity</p></div></div>
+    <Link href="/chart-studio" className="quiet-button">Open Chart Studio →</Link>
     <div className="module-grid"><Panel title="Instrument record" eyebrow="REFERENCE DATA">
       {tcs ? <div className="gate-list">{[["Identifier", tcs.id], ["Type", tcs.type], ["Exchange", tcs.exchange]].map(([label, value]) => <div key={label}><span>{label}</span><b>{value ?? "Unknown"}</b></div>)}
       <button className="quiet-button" onClick={() => toggle(tcs.id)}>{saved.includes(tcs.id) ? "Remove from watchlist" : "Add to watchlist"}</button></div> : <EmptyState title="Asset record unavailable" description={message || "The asset catalogue does not include TCS."} />}
