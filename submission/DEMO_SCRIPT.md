@@ -1,24 +1,25 @@
-# Demo script
+# GEOFLUX judge walkthrough (3 minutes)
 
-## Current verified demo
+Start with `python scripts/build_research_data.py`, then `python scripts/start_demo.py --data-dir data/inbox/research`. The UI shows Yahoo Finance, unofficial, and labels `^NSEI` as a price index, not TRI.
 
-1. Explain the TCS/NSE daily simulation and the five frozen factors.
-2. Open Decision Lab using the labelled synthetic fixture. Show factor weights, score,
-   risk gates and the next-session execution date.
-3. Open Backtest Studio and inspect a simulated trade, cost breakdown and stop behavior.
-4. Show the synthetic validation ablation and sensitivity outputs. State that these
-   demonstrate the workflow and carry no historical performance evidence.
-5. Explain the missing authorized data and the one-use holdout gate.
+## 0:00–0:25 — Scope
 
-## Final demo after historical evaluation
+This is daily, long-only TCS cash-equity simulation for NSE India. It places no orders. News, macro, globe and on-chain panels are separate context and do not alter the strategy score.
 
-1. Show the validation report, source terms, raw fingerprints and action reconciliation.
-2. Show a real signal and the following session's simulated fill and risk sizing.
-3. Open the frozen holdout report and show period profit, win rate, drawdown, target
-   achievement, largest loss, total costs and both benchmarks.
-4. Show validation-only ablation and cost stress outputs. Explain the reference tariff
-   assumptions and any gaps or risk halts.
-5. Show the frozen revision and run manifest. Keep contextual modules labelled separately.
+## 0:25–1:05 — Five factors
 
-Use historical values only when the corresponding run outputs exist. See
-[BACKTEST_REPORT.md](BACKTEST_REPORT.md) for the commands.
+Open Decision Lab and name structural trend, short-term momentum, relative strength, India VIX regime and Gap-Weighted Close Pressure. Each has 20% weight and is bounded from -1 to +1. GWCP is an original hypothesis: gap size and volume weight whether the close sits near the high or low of the day. It is tested as a hypothesis, not presented as known alpha.
+
+## 1:05–1:50 — Decision and risk
+
+Show the five values, score, gates, signal date, next eligible session, action and reason. Signals use the close and can fill at the next open. Point to the equity curve and trade ledger with entry factor values. Risk rules include 0.5% planned risk, a 2×ATR20 stop, cash and volume caps, the 1% monthly entry lockout and the 8% close-based drawdown halt. Opening gaps can exceed planned risk.
+
+## 1:50–2:35 — Results
+
+Show the v1.1 development and validation table: +1.8180% with 10 trades in development; -1.3483% with 6 trades in validation. State that the one holdout run was -2.5943% with 6 trades and no winners. TCS buy-and-hold was -26.3933% and Yahoo `^NSEI` was +16.6834% over the holdout dates. The index is price-only and not TRI. Current reference costs were applied to all years, not historically reconstructed.
+
+## 2:35–3:00 — Limits
+
+Show the data status: source rights and TCS action reconciliation are unverified; the strict data validator says not competition-ready. No strategy tuning followed the holdout. The detailed report includes monthly, quarterly and yearly returns, factor ablations, cost reconciliation and development/validation slippage sensitivity.
+
+The demo API and web root returned HTTP 200 with the current v1.1 research result. Browser automation was unavailable, so no screenshot or visual inspection is claimed.

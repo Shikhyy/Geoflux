@@ -2,26 +2,31 @@
 
 ## Work performed
 
-- Codex inspected the checkout, frozen factor definitions, execution protocol, data contracts, source status, and the eight exact paths in `geoflux_updates.zip`. Archive files were extracted to `/private/tmp/geoflux_updates_review`, then compared only by full repository-relative path.
-- Codex added the Yahoo research backtest and dataset-build scripts, `research` data mode, actual next-session dates in decision receipts, accurate price-index benchmark labelling, and UI source/benchmark labels and trade factor detail.
-- Codex ran development and validation backtests, one-factor-removed diagnostics, entry-gate counts, and a development-only factor/score distribution check. No holdout was run. Raw Yahoo caches and datasets remain ignored and were not committed.
-- Codex drafted data-access requests, a one-page proposal, judge Q&A, a three-minute demo script, and factual setup/evidence documentation. No emails were sent and no remote repository was pushed.
+- Codex inspected strategy/data contracts and the eight exact-path files in `geoflux_updates.zip`. It extracted them outside the repository and compared by full relative path before integrating requested research-mode changes.
+- Codex added the Yahoo research backtest/data path, source and benchmark labels, next-session receipt details, and trade factor display. Yahoo `^NSEI` is shown as a price index, not TRI.
+- Codex ran development and validation diagnostics, checked the GWCP/composite distributions, proposed one development-only BUY threshold change (0.40 to 0.30), and waited for the user's approval. The user approved; v1.1 changed no factor formula, weight, risk limit, exit rule, or fill rule.
+- Codex ran the locked holdout command once after the frozen strategy commit, then did no parameter changes. The holdout ablations were part of that single command. Development/validation slippage sensitivity was run separately; holdout slippage was not rerun.
+- Codex corrected the demo launcher's stale registry reuse by scoping generated research registries to a strategy-config hash. It reran the local API/web smoke check and confirmed the v1.1 development result was served.
+- Codex updated the project brief, demo script, risk and backtest reports, strategy/status docs and verification log. It did not send data-access requests or push to a remote.
 
 ## Errors and rejected assumptions
 
-- The first restricted-shell pip attempt failed because DNS could not resolve the package index. The requested editable install then succeeded from the official PyPI index through the approved network path.
-- The first quick-backtest network attempt failed because DNS could not resolve Yahoo. The same development/validation-only command then succeeded through the approved network path.
-- Initial integration labelled `^NSEI` through the engine’s TRI-shaped column. Codex changed research-mode benchmark output and UI labels so Yahoo `^NSEI` is reported as a price index, not TRI.
-- The first research-data validation rejected the builder’s inaccurate price-basis string. Codex changed the manifest to say Yahoo OHLC is as-reported and unadjusted, then reran validation. The research dataset is structurally valid but not competition-ready.
-- After reviewing development-only score/gate diagnostics, Codex proposed one change: BUY threshold 0.40 to 0.30. The user approved it. Codex changed no factor definition, weight, risk limit, exit rule, or execution rule, then reran development and validation before freezing v1.1.
+- The initial restricted-shell package and Yahoo requests failed on DNS. The requested PyPI install and Yahoo backtest then succeeded on the approved network path.
+- An early integration exposed Yahoo `^NSEI` through a TRI-shaped field. Codex changed the output labels so it is explicitly price-only.
+- The first demo smoke check found an old cached v1.0 run in the reusable registry. Codex added config-fingerprint registry isolation, tested it, and verified the API now reports v1.1 (+1.817996% development).
+- The data validator remains `ready_for_ps=false` because source rights, action reconciliation, and independent session calendar evidence are absent. This status was not changed to make the dataset appear stronger.
 
 ## Evidence and human decisions
 
-- Yahoo produced 2,466 TCS-indexed rows; 2,443 aligned finite rows were kept and 23 were dropped. No values were interpolated. Yahoo rights remain unverified, and the official TRI/calendar/action evidence remains absent.
-- v1.1 development and validation results, ablations, costs, and gate rates are recorded in [BACKTEST_REPORT.md](BACKTEST_REPORT.md). They use Yahoo Finance, unofficial, and 2026-12-28 cost rates applied to every year; they are limited by unverified data rights and corporate-action completeness.
-- The five factors and weights were not changed. The user approved the threshold revision. Phase 1 code commit: `f9ffbba` (`Add Yahoo research backtest pipeline`). Raw market data was not committed.
-- Human judgement remains necessary for source-use permissions, acceptable data limitations, final claims, and any Git remote destination. The final holdout remains unrun until the v1.1 revision is frozen.
+- The user approved the only strategy parameter revision. v1.1 was committed as `35a5ee5f760f2c47bf357d0158858f32dc5be126`.
+- Development: +1.8180%, 10 trades, 30% wins, -2.3333% max drawdown. Validation: -1.3483%, 6 trades, 0% wins, -3.5287% max drawdown. Holdout, run once: -2.5943%, 6 trades, 0% wins, -2.5943% max drawdown.
+- The holdout command ran against the frozen commit/config and raw-input hashes recorded in `BACKTEST_REPORT.md`. The stricter SQLite holdout registry does not accept research-mode data, so the run is manually fingerprinted and is not marked registry-consumed. No holdout rerun is permitted.
+- Yahoo source rights and corporate-action completeness remain unverified. The contest override accepted Yahoo for this empirical run. Current 2026-12-28 cost rates were applied across all years; no historical exactness claim is made.
 
 ## Verification
 
-The latest full Python run passed 110 tests with one Starlette TestClient deprecation warning. Targeted engine/API Ruff and formatting checks, Mypy, web typecheck/lint, 13 web tests, and production build passed in the prior integration pass. Whole-repository Ruff currently reports 63 issues in the bundled `GEOFLUX_Data_Intelligence_Kit`. The research-mode app returned API health 200, research status with `ready_for_ps=false`, a research decision receipt, and web HTTP 200. Browser access was unavailable, so no visual browser verification or screenshot is claimed. See [VERIFICATION_LOG.md](../docs/VERIFICATION_LOG.md).
+- Latest Python suite: 111 passed, one Starlette TestClient deprecation warning. Targeted engine/API/scripts Ruff check passed; Ruff format check reported 55 files already formatted; Mypy passed for 27 engine/API source files.
+- Web: `npm ci` succeeded (394 packages); typecheck, lint, 13 tests and production build passed. Node emitted experimental type-stripping and module-type warnings.
+- Whole-repository Ruff reported 63 findings in the bundled `GEOFLUX_Data_Intelligence_Kit`; scoped product checks passed.
+- Research dataset build returned 2,202 sessions. Demo API health and data status returned HTTP 200, latest backtest reported v1.1 development metrics, and web root returned HTTP 200. No browser visual inspection was possible.
+- No raw Yahoo CSVs were committed. No remote push was made. See [the detailed verification log](../docs/VERIFICATION_LOG.md).

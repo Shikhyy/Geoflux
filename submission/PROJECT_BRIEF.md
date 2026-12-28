@@ -1,29 +1,13 @@
-# GEOFLUX Decision Lab
+# GEOFLUX Decision Lab — Dumroo Problem 1
 
-GEOFLUX is a simulation-only daily TCS/NSE cash-equity decision system. Five frozen
-factors contribute equally to a transparent score
+GEOFLUX is a local-first, simulation-only decision terminal for daily long-only TCS cash equity on NSE India. Its scored strategy has exactly five equally weighted factors: structural trend, short-term momentum, relative strength, India VIX regime and Gap-Weighted Close Pressure (GWCP). The frozen relative-strength definition names NIFTY 50 TRI; this Yahoo research run supplied `^NSEI`, a price-index proxy, and labels it accurately. News, macro, globe, prediction-market and on-chain modules remain contextual and do not enter the strategy score.
 
-| Factor | Purpose |
-|---|---|
-| Structural trend | EMA alignment and distance from the long-term EMA |
-| Short-term momentum | Volatility-normalized 20-session return |
-| Relative strength | TCS return relative to NIFTY 50 TRI |
-| India VIX regime | Trailing percentile of market stress |
-| Gap-Weighted Close Pressure | Close location weighted by overnight gap and relative volume |
+The frozen v1.1.0 BUY threshold is 0.30. Signals are calculated after close and can execute no earlier than the next open. Risk controls include 0.5% planned trade risk, a 2×ATR20 stop, cash and volume limits, a 1% monthly entry lockout and an 8% daily-close drawdown halt. Opening gaps may exceed planned risk.
 
-A score of at least 0.40, positive trend, VIX percentile below 90 and risk gates permit
-a next-open entry. A nonpositive score or sufficiently negative trend schedules an exit.
-The stop uses twice ATR20. Planned risk is 0.5% of equity, with cash and volume caps.
-The monthly 1% target locks new entries. An 8% daily-close drawdown triggers next-open
-liquidation and a run-long halt. Gaps can exceed planned risk.
+## Results
 
-The deterministic engine records decisions, trades, costs and equity. Its methodology
-requires chronological validation, an independently sourced session calendar and a
-one-use holdout. The available fixtures are synthetic. Historical results remain
-unavailable pending authorized data and the evaluation described in
-[BACKTEST_REPORT.md](BACKTEST_REPORT.md).
+Using Yahoo Finance, unofficial, and the task-approved research mode, development returned +1.8180% (10 trades, 30% wins, -2.3333% maximum drawdown), validation returned -1.3483% (6 trades, 0% wins, -3.5287% maximum drawdown), and the single holdout returned -2.5943% (6 trades, 0% wins, -2.5943% maximum drawdown). The holdout was run once against frozen commit `35a5ee5f760f2c47bf357d0158858f32dc5be126`; data and configuration fingerprints are recorded in [the full report](BACKTEST_REPORT.md).
 
-The reference tariff contains documented historical assumptions. The original GWCP
-hypothesis requires ablation and unseen evaluation. Contextual news, globe and on-chain
-views have no influence on the score. See [RISK_REPORT.md](RISK_REPORT.md) and
-[AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+The benchmark ticker `^NSEI` is a price index, not NIFTY 50 TRI. The run dropped 23 invalid rows from 2,466 TCS-indexed rows and did not interpolate prices or VIX. TCS action completeness and Yahoo rights remain unverified. The current 2026-12-28 cost reference was applied to all years; it is not a historical exact-cost claim. The stricter data validator therefore reports `ready_for_ps=false` even though this competition brief accepted Yahoo for empirical evaluation.
+
+GWCP is an original hypothesis, not established alpha. Factor ablations and slippage sensitivity are in the report. No post-holdout tuning was performed. The demo shows actual v1.1 research results and labels the source. See the [risk report](RISK_REPORT.md), [AI usage log](AI_USAGE_LOG.md), and [demo script](DEMO_SCRIPT.md).

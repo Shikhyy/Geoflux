@@ -21,18 +21,19 @@ drawdown, largest closed-trade loss -₹5,556.20, and one month reaching the tar
 These are observed outputs of the stated research run, not guarantees or authorization
 claims.
 
-The latest live Yahoo candidate acquisition is not acceptable for a historical claim:
-TCS returned two zero-volume placeholders, the Yahoo NIFTY price-index response had two
-missing OHLC rows, and India VIX had 18 missing OHLC dates. No values were interpolated.
-Yahoo data rights are unverified, and Yahoo `^NSEI` is not the required NIFTY 50 TRI.
-The official TRI export, independent session calendar, and reconciled TCS actions are
-not available in the local source inbox.
+The Yahoo research loader retained 2,443 of 2,466 aligned TCS-indexed rows and dropped
+23 invalid rows without interpolation. Yahoo data rights and revised-data vintage are
+unverified, and Yahoo `^NSEI` is a price index rather than TRI. An official TRI export,
+independent session calendar, and reconciled TCS actions are not available locally.
+The task override accepted Yahoo for this empirical run; these gaps still limit broader
+authorization and exactness claims.
 
 Opening gaps and slippage can exceed planned risk. Daily bars cannot measure all intraday
 drawdowns. Costs are reference assumptions, with fixed GST-inclusive DP fees and no
 contract-note rounding. Ex-date dividend accrual differs from payment-date cash receipt.
 The engine rejects evaluated periods affected by subsequent split/bonus adjustments.
-Yahoo `^NSEI` is a price index, not a total-return index. The single final holdout has not
-yet been run. Risk-state transitions were not triggered in either development or
-validation (`risk_halt_occurred=false` in both), so the 8% portfolio halt remains covered
-by tests rather than observed in these samples.
+Yahoo `^NSEI` is a price index, not a total-return index. The holdout was run once and
+reported -2.5943%, six trades, 0% wins, -2.5943% maximum drawdown, largest realized loss
+-₹4,931.90, and zero months at the 1% target. The risk halt was not triggered in any
+split (`risk_halt_occurred=false`), so the 8% portfolio halt remains covered by tests
+rather than observed in these samples. See [the complete backtest report](BACKTEST_REPORT.md).

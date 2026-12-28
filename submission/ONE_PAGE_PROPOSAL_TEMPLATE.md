@@ -2,7 +2,7 @@
 
 **Dumroo Problem 1 · Five-Factor Trading Decision System**
 
-GEOFLUX is a local-first, simulation-only research terminal for one narrow task: make an explainable daily decision for long-only TCS cash equity on NSE India. It does not place orders. Its competition strategy is frozen at five equally weighted factors: structural trend, volatility-scaled short-term momentum, relative strength against NIFTY 50 TRI, India VIX stress regime, and Gap-Weighted Close Pressure (GWCP). News, macro, prediction markets, and on-chain observations remain separate context and never enter the score.
+GEOFLUX is a local-first, simulation-only research terminal for one narrow task: make an explainable daily decision for long-only TCS cash equity on NSE India. It does not place orders. Its competition strategy is frozen at five equally weighted factors: structural trend, volatility-scaled short-term momentum, relative strength, India VIX stress regime, and Gap-Weighted Close Pressure (GWCP). The relative-strength factor is specified against NIFTY 50 TRI; this Yahoo research run used `^NSEI`, a price-index proxy, and labels it accurately. News, macro, prediction markets, and on-chain observations remain separate context and never enter the score.
 
 ## How a decision works
 
@@ -12,10 +12,10 @@ GWCP is the original hypothesis: a close’s location within its daily range may
 
 ## Evidence status
 
-The engine and local application are covered by automated tests. A Yahoo Finance, unofficial research run used 2,443 aligned rows after dropping 23 invalid rows, and produced development/validation backtest and ablation results. Those results are explicitly separated from authorized competition evidence: Yahoo rights remain unverified, its NIFTY ticker is a price index rather than TRI, and TCS actions remain unreconciled. No official NIFTY 50 TRI or independent NSE session calendar is present. Synthetic fixtures demonstrate plumbing only. The final holdout has not been registered or run. See [the Phase 1 results and limits](BACKTEST_REPORT.md).
+The engine and local application are covered by automated tests. A Yahoo Finance, unofficial research run used 2,443 aligned rows after dropping 23 invalid rows, and produced development, validation, and one locked holdout evaluation. Yahoo rights remain unverified, its NIFTY ticker is a price index rather than TRI, and TCS actions remain unreconciled. The contest brief accepted Yahoo for this evaluation; the stricter application validator still marks the dataset not competition-ready. See [the results and limits](BACKTEST_REPORT.md).
 
 ## Limitations
 
-Daily OHLC bars cannot reveal every intraday portfolio drawdown or guarantee stop fills. Slippage is modeled, not observed. The reference cost schedule is not proof of exact historical brokerage charges. Historical results require authorized and validated inputs, dated cost evidence, a reviewed frozen commit, chronological development and validation, and one preregistered holdout run.
+Daily OHLC bars cannot reveal every intraday portfolio drawdown or guarantee stop fills. Slippage is modeled, not observed. The reference cost schedule is not proof of exact historical brokerage charges. Claims requiring official-source rights or historically exact costs need separately verified source and tariff evidence.
 
-**Current claim:** GEOFLUX demonstrates an implemented and tested decision workflow; it does not claim profitable historical performance or competition readiness. See [the blocker list](../docs/BLOCKERS.md), [the backtest evidence report](BACKTEST_REPORT.md), and [the risk report](RISK_REPORT.md).
+**Current claim:** GEOFLUX demonstrates a tested five-factor workflow and reports the observed Yahoo research results without a profitability claim. The final holdout was run once and was negative. See [the blocker list](../docs/BLOCKERS.md), [the backtest evidence report](BACKTEST_REPORT.md), and [the risk report](RISK_REPORT.md).
