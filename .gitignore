@@ -7,6 +7,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+*.egg-info/
 
 # Node
 node_modules/
@@ -26,12 +27,14 @@ coverage/
 /data/inbox/**
 !/data/inbox/README.md
 /data/real/**
+/data/external/**
 /reports/**
 !/reports/README.md
 *.parquet
 *.duckdb
 *.db
 *.sqlite
+GEOFLUX_review_snapshot.zip
 
 # OS/editor
 .DS_Store
