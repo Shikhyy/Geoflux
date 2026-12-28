@@ -34,4 +34,4 @@ The command ran exactly once after frozen v1.1 commit `35a5ee5f760f2c47bf357d015
 
 ### What has been verified?
 
-The Python suite passed 111 tests; scoped Ruff, formatting and Mypy passed. Web typecheck, lint, 13 tests and production build passed. Research API and web HTTP smoke checks returned 200 and served the v1.1 development result. Whole-repository Ruff reports 63 findings in the bundled intelligence kit. No browser screenshot or visual inspection is claimed.
+The Python suite passed 117 tests; scoped Ruff, formatting and Mypy passed. Web typecheck, lint, 16 tests and production build passed. Research API and web HTTP smoke checks returned 200 and served the v1.1 development result. Whole-repository Ruff reports 63 findings in the bundled intelligence kit. No browser screenshot or visual inspection is claimed.

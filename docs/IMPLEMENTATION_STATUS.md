@@ -13,10 +13,13 @@ The deterministic TCS/NSE five-factor engine is implemented and runs end-to-end 
 | Backtest evidence | Generated | Development, validation, one holdout, buy/hold comparisons, factor ablations, slippage sensitivity, costs and risk metrics in the submission report |
 | Cost model | Reconciled as an assumption | Current 2026-12-28 Zerodha delivery reference applied to all years; DP is fixed ₹15.34 per sell order. Historical exactness is not claimed |
 | Research demo | Smoke-tested | 2,202-row research mode, v1.1 API response and web HTTP 200. API says rights unverified and `ready_for_ps=false` under the stricter importer |
-| Web checks | Passed | `npm ci`, typecheck, lint, 13 tests and production build |
-| Python checks | Passed for scoped product code | 112 tests; engine/API/scripts Ruff, formatting and Mypy passed. Whole-repo Ruff reports 63 issues in the bundled intelligence kit |
+| Web checks | Passed | Typecheck, lint, 16 tests and production build; map selector/state and CSV export coverage included |
+| Python checks | Passed for scoped product code | 117 tests; engine/API/scripts Ruff, formatting and Mypy passed. Whole-repo Ruff reports 63 issues in the bundled intelligence kit |
 | Git / remote | Local frozen commit exists | No remote push. Workspace still contains other user changes outside the v1.1 frozen strategy commit |
+| Macro map | Implemented; live source not verified here | `/macro-map` displays latest annual World Bank observations for the default four countries when started with `--live-context`; no interpolation, missing values remain neutral |
+| Events map | Interactive; location data unavailable from current adapter | `/events` shows the source-backed feed and only maps adapter-supplied coordinates. GDELT DOC currently supplies no verified coordinates, so no event pins are claimed |
 | Context modules | Separate from score | News, macro, globe, prediction-market and on-chain outputs do not change the five-factor score; some external records remain unavailable or demonstrative |
+| Public deployment | Not cleared | Provider terms and public display rights still require review; live provider connectivity could not be verified in this restricted environment |
 
 ## Remaining limitations
 
