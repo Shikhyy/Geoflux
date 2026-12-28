@@ -8,7 +8,7 @@ Its competition core is a deterministic, daily, long-only cash-equity simulator 
 
 ## Live Demo
 
-- **Web terminal:** [geoflux-rho.vercel.app](https://geoflux-rho.vercel.app)
+- **Web terminal:** [geoflux-demo.vercel.app](https://geoflux-demo.vercel.app)
 - **API & OpenAPI docs:** [geoflux-api.vercel.app/docs](https://geoflux-api.vercel.app/docs)
 
 The public deployment runs the clearly labelled **synthetic plumbing fixture** from `data/demo` with local context fixtures. It never publishes the local Yahoo research dataset or the locked holdout. Screenshots below are from the local research-mode workspace (`data/inbox/research`), where the source label states that data is unofficial Yahoo Finance research data.
