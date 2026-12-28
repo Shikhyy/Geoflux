@@ -135,7 +135,7 @@ def calculate_factors(data: pd.DataFrame, config: dict[str, Any]) -> pd.DataFram
     if not np.isclose(sum(active_weights.values()), 1.0, atol=1e-9):
         raise ValueError(f"Factor weights must sum to 1.0; got {sum(active_weights.values())}")
     if any(not np.isclose(weight, 0.2, atol=1e-9) for weight in active_weights.values()):
-        raise ValueError("Frozen v1.0 strategy requires five equal 20% weights")
+        raise ValueError("Frozen v1.1 strategy requires five equal 20% weights")
     out["score"] = sum(out[name] * weight for name, weight in active_weights.items())
     out["factors_valid"] = np.isfinite(out[FACTOR_COLUMNS]).all(axis=1) & np.isfinite(out["score"])
     return out

@@ -55,7 +55,7 @@ def evaluate_decision(
     gates = {
         "factors_valid": valid_factors,
         "score_buy_threshold": score is not None
-        and score >= float(decisions.get("buy_score_min", 0.40)),
+        and score >= float(decisions.get("buy_score_min", 0.30)),
         "structural_trend_positive": trend_buy,
         "vix_below_entry_block": vix_gate,
         "monthly_target_lockout_inactive": not monthly_lockout,

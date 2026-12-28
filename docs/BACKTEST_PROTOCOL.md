@@ -11,7 +11,7 @@ Use the following only if source data coverage and quality support it:
 | Slice | Dates | Permitted use |
 |---|---|---|
 | Development | Through 2021-12-31 | Implementation, exploratory checks and parameter decisions with an experiment log |
-| Validation | 2022-01-01 to 2023-12-31 | Validate stability and freeze all v1.0 choices before final test |
+| Validation | 2022-01-01 to 2023-12-31 | Validate stability and freeze all v1.1 choices before final test |
 | Final holdout | 2024-01-01 to latest complete available session | One final evaluation, no tuning |
 
 Include at least 252 prior trading sessions for factor warm-up before each reported slice. Warm-up observations may calculate features but must not count as evaluated returns/trades in that slice unless the protocol explicitly states otherwise.

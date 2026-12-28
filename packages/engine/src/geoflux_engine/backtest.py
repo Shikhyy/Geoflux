@@ -640,7 +640,7 @@ def run_backtest(
 
     return BacktestResult(
         strategy_name=strategy_meta.get("name", "GEOFLUX Decision Lab"),
-        strategy_version=str(strategy_meta.get("version", "1.0.0")),
+        strategy_version=str(strategy_meta.get("version", "1.1.0")),
         symbol=symbol,
         exchange=exchange,
         data_mode=data_mode,

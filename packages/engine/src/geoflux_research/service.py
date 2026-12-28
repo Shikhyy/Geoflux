@@ -30,12 +30,14 @@ DEFAULT_CONFIG = ROOT / "config/strategy.yaml"
 DEFAULT_COSTS = ROOT / "config/costs.yaml"
 DEFAULT_REGISTRY = Path(os.environ.get("GEOFLUX_REGISTRY", ROOT / "reports/research.sqlite"))
 SPLITS = ("development", "validation", "holdout", "full")
-FROZEN_V1_CONFIG_SHA256 = "e83bc6d6b8aad8880d22f8b7ba00b754d611be4b933a8515be0fe7730a670a8b"
+FROZEN_STRATEGY_CONFIG_SHA256 = "0920df0ebed4cbd0621c2959ce3bb88ea88469344f1b4457e0a5a82682528285"
 
 
 def require_frozen_config(path: Path) -> None:
-    if sha256(path) != FROZEN_V1_CONFIG_SHA256:
-        raise ValueError("Historical competition runs require the frozen v1 strategy configuration")
+    if sha256(path) != FROZEN_STRATEGY_CONFIG_SHA256:
+        raise ValueError(
+            "Historical competition runs require the frozen v1.1 strategy configuration"
+        )
 
 
 def read_yaml(path: Path) -> dict[str, Any]:
@@ -258,8 +260,8 @@ def execute_run(
         )
     data, manifest = load_market_data(data_dir)
     mode = str(manifest.get("data_mode", "unverified"))
-    if mode not in {"synthetic", "historical"}:
-        raise ValueError("Dataset must declare synthetic or historical mode")
+    if mode not in {"synthetic", "historical", "research"}:
+        raise ValueError("Dataset must declare synthetic, research or historical mode")
     if mode == "historical" and not validation.ready_for_ps:
         raise ValueError("Historical dataset is not competition ready")
     if mode == "historical":

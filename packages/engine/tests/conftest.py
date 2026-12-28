@@ -62,7 +62,7 @@ def strategy_config() -> dict:
             },
         },
         "decisions": {
-            "buy_score_min": 0.4,
+            "buy_score_min": 0.3,
             "sell_score_max": 0.0,
             "structural_trend_buy_min": 0.0,
             "structural_trend_exit_below": -0.2,

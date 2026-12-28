@@ -1,4 +1,4 @@
-# GEOFLUX Decision Lab — Frozen Strategy Specification v1.0
+# GEOFLUX Decision Lab — Frozen Strategy Specification v1.1
 
 **Instrument:** TCS equity  
 **Market:** NSE India  
@@ -8,7 +8,15 @@
 **Maximum concurrent positions:** 1  
 **Shorting/leverage:** prohibited  
 **Weights:** 20% per factor  
+**Version:** 1.1.0
 **Status:** hypotheses and rules to test, not a claim of profitability
+
+### v1.1 revision note
+
+After the v1.0 development run, the BUY score threshold was changed once from 0.40 to
+0.30, using development-only gate counts and score distribution. No factor definition,
+weight, risk limit, exit rule, or execution rule changed. Validation was rerun after this
+revision; the final holdout remains unseen until its single approved run.
 
 ## 1. Available information and timing
 
@@ -21,7 +29,7 @@
 
 ## 2. Factor definitions
 
-All factor outputs are bounded to [-1, +1]. `clip(x, -1, +1)` is applied after normalization. Parameters below are fixed in v1.0 and are not tuned on final holdout.
+All factor outputs are bounded to [-1, +1]. `clip(x, -1, +1)` is applied after normalization. Parameters below are fixed in v1.1 and are not tuned on final holdout.
 
 ### F1 — Structural Trend
 
@@ -80,7 +88,7 @@ Generate a BUY signal at session close only when all are true:
 
 - current position is flat;
 - all five factors are available;
-- `S >= 0.40`;
+- `S >= 0.30`;
 - `F1 > 0`;
 - India VIX percentile `< 90`;
 - monthly target lockout is inactive;

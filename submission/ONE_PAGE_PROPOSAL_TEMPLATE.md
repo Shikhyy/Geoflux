@@ -1,52 +1,21 @@
-# GEOFLUX Decision Lab — Dumroo Problem 1
+# GEOFLUX Decision Lab
 
-**Thesis:** An abstention-first, interpretable five-factor trading decision system that prioritizes cost-aware evidence and explicit risk controls over generating frequent trades.
+**Dumroo Problem 1 · Five-Factor Trading Decision System**
 
-## Product and market
+GEOFLUX is a local-first, simulation-only research terminal for one narrow task: make an explainable daily decision for long-only TCS cash equity on NSE India. It does not place orders. Its competition strategy is frozen at five equally weighted factors: structural trend, volatility-scaled short-term momentum, relative strength against NIFTY 50 TRI, India VIX stress regime, and Gap-Weighted Close Pressure (GWCP). News, macro, prediction markets, and on-chain observations remain separate context and never enter the score.
 
-- Product: TCS cash equity
-- Market: NSE India
-- Frequency: Daily
-- Direction: Long-only, unleveraged simulation
-- Initial simulated capital: ₹10,00,000
+## How a decision works
 
-## Five factors
+After session close, the engine computes all five bounded factor values and a 20%-each composite score. In v1.1 it can propose BUY only when the score is at least 0.30, trend is positive, VIX percentile is below 90, and the data/risk gates pass. This is the one approved development-only revision from v1.0; development and validation were rerun before freezing. A signal is eligible for the next session open. Position sizing uses a 0.5% planned risk budget, a 2×ATR20 stop, cash limits, and a 1% trailing-volume participation cap. A 1% monthly net target locks new entries; an 8% daily-close drawdown requests next-open liquidation and stops new entries for the run. Stop gaps can exceed planned risk.
 
-| Factor | Weight | Why it exists | Evidence/ablation result |
-|---|---:|---|---|
-| Structural trend | 20% | Medium/long direction | [actual result] |
-| Short-term momentum | 20% | Recent return normalized by volatility | [actual result] |
-| Relative strength vs NIFTY 50 TRI | 20% | Market leadership | [actual result] |
-| India VIX stress regime | 20% | Market risk environment | [actual result] |
-| Gap-Weighted Close Pressure | 20% | Original hypothesis: acceptance/rejection of a meaningful gap | [actual result] |
+GWCP is the original hypothesis: a close’s location within its daily range may help distinguish acceptance from rejection of a meaningful overnight gap when volume is elevated. It is a hypothesis to test with ablation and unseen data, not an established source of alpha.
 
-## Strategy and risk
+## Evidence status
 
-- Entry: score ≥0.40, positive structural trend, VIX percentile <90 and all risk/data gates pass; execute next session open.
-- Exit: score ≤0, structural trend <-0.20, protective stop or portfolio halt.
-- Stop: 2×ATR(20) from signal close, with adverse gap handling.
-- Planned trade risk: 0.5% of net liquidation equity.
-- Monthly net target: 1.0%; lock new entries after achievement.
-- Portfolio max drawdown: 8%; halt and liquidate at next available open.
-- Cash-only, maximum 100% exposure, one position.
+The engine and local application are covered by automated tests. A Yahoo Finance, unofficial research run used 2,443 aligned rows after dropping 23 invalid rows, and produced development/validation backtest and ablation results. Those results are explicitly separated from authorized competition evidence: Yahoo rights remain unverified, its NIFTY ticker is a price index rather than TRI, and TCS actions remain unreconciled. No official NIFTY 50 TRI or independent NSE session calendar is present. Synthetic fixtures demonstrate plumbing only. The final holdout has not been registered or run. See [the Phase 1 results and limits](BACKTEST_REPORT.md).
 
-## Data and evaluation
+## Limitations
 
-- Source/licence: [fill from actual manifest]
-- Daily coverage: [actual dates and number of sessions]
-- Transaction cost schedule: [verified source/effective dates]
-- Slippage: [actual assumed basis and sensitivity]
-- Development / validation / holdout: [actual split]
-- Benchmark: TCS total-return buy-and-hold and NIFTY 50 TRI
+Daily OHLC bars cannot reveal every intraday portfolio drawdown or guarantee stop fills. Slippage is modeled, not observed. The reference cost schedule is not proof of exact historical brokerage charges. Historical results require authorized and validated inputs, dated cost evidence, a reviewed frozen commit, chronological development and validation, and one preregistered holdout run.
 
-## Results (actual data only)
-
-[Net return, monthly/annual profit, win rate, maximum drawdown, largest realized loss, number of trades, total costs, benchmark comparison, target months.] 
-
-## Limitations and omissions
-
-[Explain one-stock scope, daily-bar assumptions, stop execution limitation, data revisions, missing coverage and why news/on-chain are context rather than extra factors.]
-
-## AI log
-
-[State actual AI usage, errors found, rejected suggestions, human modifications and tests performed.]
+**Current claim:** GEOFLUX demonstrates an implemented and tested decision workflow; it does not claim profitable historical performance or competition readiness. See [the blocker list](../docs/BLOCKERS.md), [the backtest evidence report](BACKTEST_REPORT.md), and [the risk report](RISK_REPORT.md).
