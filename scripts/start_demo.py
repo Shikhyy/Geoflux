@@ -40,7 +40,7 @@ def demo_environment(
         NEXT_PUBLIC_GEOFLUX_API_BASE=f"http://127.0.0.1:{api_port}",
     )
     if live_context:
-        providers = ["gdelt", "defillama", "polymarket"]
+        providers = ["gdelt", "worldbank", "cftc", "defillama", "polymarket"]
         if env.get("FRED_API_KEY"):
             providers.append("fred")
         env["GEOFLUX_CONTEXT_FIXTURE"] = "0"
