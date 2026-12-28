@@ -1,0 +1,23 @@
+{
+  "chains": [
+    {"name": "Example chain", "chainId": 999999, "tvl": 1200000}
+  ],
+  "protocols": [
+    {"id": "example-lending", "name": "Example lending protocol", "category": "Lending", "tvl": 450000, "chains": ["Example chain"], "change_1d": 1.2}
+  ],
+  "stablecoins": {
+    "peggedAssets": [
+      {"id": "example-usd", "name": "Example USD token", "symbol": "EXUSD", "pegType": "peggedUSD", "circulating": {"peggedUSD": 250000}, "price": 1}
+    ]
+  },
+  "dex": {
+    "protocols": [
+      {"id": "example-dex", "name": "Example DEX", "total24h": 12000, "total7d": 75000, "chains": ["Example chain"]}
+    ]
+  },
+  "fees": {
+    "protocols": [
+      {"id": "example-lending", "name": "Example lending protocol", "total24h": 120, "total7d": 800, "chains": ["Example chain"]}
+    ]
+  }
+}
