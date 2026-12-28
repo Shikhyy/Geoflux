@@ -96,3 +96,80 @@ def test_research_api_persists_simulation_and_receipt(tmp_path, monkeypatch):
     assert len(analytics["indicators"]) == 6
     assert len(analytics["correlations"]) == 3
     assert all(row["samples"] > 0 for row in analytics["seasonality"])
+
+
+def test_yahoo_candidate_directory_is_not_a_market_api_dataset(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEOFLUX_PUBLIC_SERVING", "1")
+    candidate = tmp_path / "yahoo_candidate"
+    candidate.mkdir()
+    (candidate / "tcs.csv").write_text(
+        "date,instrument,open,high,low,close,adjusted_close,volume,dividends,stock_splits\n"
+        "2024-01-01,tcs,100,101,99,100,99,1000,0,0\n"
+    )
+    app = FastAPI()
+    app.include_router(create_research_router(candidate, DEFAULT_CONFIG))
+    response = TestClient(app).get("/api/v1/market/tcs")
+    assert response.status_code == 200
+    assert response.json()["data_mode"] == "unavailable"
+    assert response.json()["items"] == []
+
+
+def test_latest_decision_uses_latest_session_and_excludes_holdout(tmp_path):
+    path = tmp_path / "runs.sqlite"
+    registry = RunRegistry(path)
+    # Stub saved records exercise selection without evaluating a holdout.
+    for name, split, end, created, kind in [
+        ("validation", "validation", "2023-12-29", "2024-01-01", "base"),
+        ("development", "development", "2021-12-31", "2024-01-02", "base"),
+        ("diagnostic", "validation", "2023-12-30", "2024-01-03", "ablation"),
+        ("holdout", "holdout", "2025-01-01", "2025-01-02", "base"),
+    ]:
+        registry.save(
+            name,
+            created,
+            {
+                "run_id": name,
+                "split": split,
+                "end_date": end,
+                "data_mode": "historical",
+                "manifest": {"run_kind": kind},
+                "decisions": [{"date": end}],
+            },
+        )
+    app = FastAPI()
+    app.include_router(
+        create_research_router(ROOT / "data/demo", DEFAULT_CONFIG, DEFAULT_COSTS, path)
+    )
+    result = TestClient(app).get("/api/v1/decision/latest").json()
+    assert result["run_id"] == "validation"
+    assert result["split"] == "validation"
+
+
+def test_defi_snapshot_endpoint_has_fixture_rights_and_unknown_product_state(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEOFLUX_CONTEXT_FIXTURE", "1")
+    app = FastAPI()
+    app.include_router(
+        create_research_router(
+            ROOT / "data/demo", DEFAULT_CONFIG, DEFAULT_COSTS, tmp_path / "runs.sqlite"
+        )
+    )
+    client = TestClient(app)
+    response = client.get("/api/v1/defi/stablecoins")
+    assert response.status_code == 200
+    assert response.json()["data_mode"] == "synthetic"
+    assert response.json()["items"][0]["quality_status"] == "synthetic"
+    assert client.get("/api/v1/defi/unknown").status_code == 404
+
+
+def test_public_serving_blocks_defi_while_terms_are_unreviewed(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEOFLUX_PUBLIC_SERVING", "1")
+    monkeypatch.delenv("GEOFLUX_CONTEXT_FIXTURE", raising=False)
+    app = FastAPI()
+    app.include_router(
+        create_research_router(
+            ROOT / "data/demo", DEFAULT_CONFIG, DEFAULT_COSTS, tmp_path / "runs.sqlite"
+        )
+    )
+    body = TestClient(app).get("/api/v1/defi/protocols").json()
+    assert body["source_status"] == "blocked_by_rights"
+    assert body["items"] == []
