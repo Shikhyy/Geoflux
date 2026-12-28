@@ -6,6 +6,13 @@ Its competition core is a deterministic, daily, long-only cash-equity simulator 
 
 > **Simulation-only:** GEOFLUX never places real brokerage orders, connects to live trading accounts, uses leverage, or permits short selling.
 
+## Live Demo
+
+- **Web terminal:** [geoflux-rho.vercel.app](https://geoflux-rho.vercel.app)
+- **API & OpenAPI docs:** [geoflux-api.vercel.app/docs](https://geoflux-api.vercel.app/docs)
+
+The public deployment runs the clearly labelled **synthetic plumbing fixture** from `data/demo` with local context fixtures. It never publishes the local Yahoo research dataset or the locked holdout. Screenshots below are from the local research-mode workspace (`data/inbox/research`), where the source label states that data is unofficial Yahoo Finance research data.
+
 ---
 
 ## Key Highlights & Verified Stats
@@ -131,6 +138,8 @@ Every factor is computed strictly from trailing observations up to session close
 | Quant Lab (`/quant-lab`) | Source Health (`/support`) |
 |---|---|
 | ![Quant Lab](docs/screenshots/05-quant-lab.png) | ![Source Health](docs/screenshots/06-support.png) |
+
+> Captured at 1920×1080 from the local research-mode terminal. The public Vercel demo uses the synthetic fixture and labels every screen `SYNTHETIC`; market data, backtest runs and context shown in the live demo are not historical results.
 
 ---
 

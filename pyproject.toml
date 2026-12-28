@@ -33,6 +33,9 @@ geoflux = "geoflux_engine.cli:main"
 [tool.setuptools.packages.find]
 where = ["packages/engine/src"]
 
+[tool.vercel]
+entrypoint = "api.index:app"
+
 [tool.pytest.ini_options]
 pythonpath = ["packages/engine/src", "."]
 testpaths = ["packages/engine/tests", "apps/api/tests"]
