@@ -24,6 +24,16 @@ class ValidationReport:
     issues: list[ValidationIssue] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     warmup_sessions_required: int = 252
+    rights_status: str | None = None
+    competition_submission_permitted: bool = False
+    instrument_coverage: dict[str, Any] = field(default_factory=dict)
+    source_reliability_status: str = "unverified"
+    corporate_action_reconciliation_status: str = "unverified"
+    session_calendar_status: str = "not_checked"
+    cost_evidence_status: str = "not_attached"
+    holdout_registration_status: str = "not_checked_by_dataset_validator"
+    dataset_fingerprint: str | None = None
+    source_retrieved_at_utc: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -36,6 +46,8 @@ class ValidationReport:
             and self.data_mode == "historical"
             and self.valid_sessions
             >= self.minimum_sessions_required + self.warmup_sessions_required
+            and self.rights_status in {"official_authorized", "licensed_private"}
+            and self.competition_submission_permitted
         )
 
     def to_dict(self) -> dict[str, Any]:

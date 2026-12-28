@@ -115,10 +115,14 @@ def prices_from_export(path: Path) -> pd.DataFrame:
 def series_from_export(path: Path, kind: str) -> pd.DataFrame:
     frame = read_export(path)
     if kind == "tri":
-        required = {"Date", "Total Returns Index", "IndexName"}
-        if not required.issubset(frame.columns):
+        # Nifty Indices CSV has appeared with both display-label spellings.
+        index_name_column = next(
+            (name for name in ("IndexName", "Index Name") if name in frame.columns), None
+        )
+        required = {"Date", "Total Returns Index"}
+        if not required.issubset(frame.columns) or index_name_column is None:
             raise ValueError("TRI requires Date, Total Returns Index and IndexName")
-        if not frame["IndexName"].str.strip().eq("NIFTY 50").all():
+        if not frame[index_name_column].str.strip().eq("NIFTY 50").all():
             raise ValueError("Expected NIFTY 50 Total Returns Index")
         value, target = "Total Returns Index", "tri_close"
     elif kind == "vix":
@@ -191,6 +195,42 @@ def import_history(inputs: dict[str, Any], metadata_path: Path, output: Path) ->
         raise ValueError("Operator must explicitly attest authorized historical inputs")
     if metadata.get("corporate_actions_complete") is not True:
         raise ValueError("Operator must attest complete split, bonus and dividend coverage")
+    if metadata.get("corporate_actions_reconciled") is not True or not metadata.get(
+        "corporate_action_reconciliation_evidence"
+    ):
+        raise ValueError(
+            "Corporate actions must be reconciled against independent evidence; record "
+            "corporate_actions_reconciled=true and corporate_action_reconciliation_evidence"
+        )
+    rights_status = metadata.get("rights_status")
+    if rights_status not in {
+        "official_authorized",
+        "licensed_private",
+        "personal_research_only",
+        "commercial_permission_required",
+        "unknown",
+        "blocked",
+    }:
+        raise ValueError("Metadata must record an explicit rights_status")
+    source_metadata = metadata.get("sources", {})
+    yahoo_source_groups = [
+        group
+        for group, entry in source_metadata.items()
+        if "yahoo" in str(entry.get("source_url", "")).casefold()
+        or "yfinance" in str(entry.get("provider", "")).casefold()
+    ]
+    if yahoo_source_groups and not (
+        rights_status == "licensed_private"
+        and metadata.get("competition_submission_permitted") is True
+        and metadata.get("competition_permission_evidence")
+    ):
+        raise ValueError(
+            "Yahoo candidate files affect "
+            f"{', '.join(sorted(yahoo_source_groups))}; rights_status must be licensed_private, "
+            "competition_submission_permitted must be true, and competition_permission_evidence "
+            "must reference written provider permission. Obtain that permission or supply an "
+            "independently authorized NSE/Nifty source."
+        )
     if metadata.get("dividend_basis") != "ex_date_post_action_raw_share":
         raise ValueError("Dividend basis must be ex_date_post_action_raw_share")
     sources = metadata.get("sources", {})
@@ -300,6 +340,17 @@ def import_history(inputs: dict[str, Any], metadata_path: Path, output: Path) ->
             "benchmark_series": "NIFTY_50_TRI",
             "volatility_series": "INDIA_VIX",
             "provider": "Operator-supplied NSE/Nifty exports",
+            "rights_status": rights_status,
+            "source_reliability_status": metadata.get(
+                "source_reliability_status", "operator_attested_authorized_sources"
+            ),
+            "corporate_action_reconciliation_status": "verified",
+            "corporate_action_reconciliation_evidence": metadata[
+                "corporate_action_reconciliation_evidence"
+            ],
+            "cost_evidence_status": metadata.get("cost_evidence_status", "not_attached"),
+            "competition_submission_permitted": metadata.get("competition_submission_permitted")
+            is True,
             "retrieved_at_utc": max(sources[g]["retrieved_at_utc"] for g in groups),
             "license_or_terms_url": sources["prices"]["license_or_terms_url"],
             "session_calendar_source": sources["sessions"]["source_url"],
