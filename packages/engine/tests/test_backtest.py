@@ -51,9 +51,43 @@ def test_close_signal_executes_next_session_open(monkeypatch, strategy_config, c
     trade = result.trades[0]
     assert trade.entry_signal_date == "2024-01-02"
     assert trade.entry_date == "2024-01-03"
+    entry_receipt = result.decisions[0]
+    assert entry_receipt["signal_date"] == "2024-01-02"
+    assert entry_receipt["execution_eligible_date"] == "2024-01-03"
+    assert entry_receipt["execution_status"] == "NEXT_SESSION_OPEN"
+    assert set(entry_receipt["factors"]) == {
+        "structural_trend",
+        "short_term_momentum",
+        "relative_strength",
+        "india_vix_regime",
+        "gap_weighted_close_pressure",
+    }
+    assert len(entry_receipt["weights"]) == 5
+    assert entry_receipt["score"] == 1.0
+    assert entry_receipt["action"] == "BUY"
+    assert entry_receipt["reason"] == "ALL_ENTRY_GATES_PASSED"
     assert trade.exit_signal_date == "2024-01-04"
     assert trade.exit_date == "2024-01-05"
     assert trade.exit_reason == "COMPOSITE_SCORE_EXIT"
+
+
+def test_final_signal_receipt_has_no_nonexistent_eligible_session(
+    monkeypatch, strategy_config, cost_rates
+):
+    def final_buy(data, config):
+        frame = _fake_factor_frame(data, config)
+        frame["score"] = 0.0
+        frame.loc[frame.index[-1], "score"] = 1.0
+        frame["structural_trend"] = 0.8
+        return frame
+
+    monkeypatch.setattr(backtest_module, "calculate_factors", final_buy)
+    result = run_backtest(_bars(), strategy_config, cost_rates, data_mode="synthetic")
+    final_receipt = result.decisions[-1]
+    assert final_receipt["signal_date"] == "2024-01-09"
+    assert final_receipt["action"] == "BUY"
+    assert final_receipt["execution_eligible_date"] is None
+    assert final_receipt["execution_status"] == "NO_NEXT_SESSION_IN_EVALUATION"
 
 
 def test_stop_gap_fills_at_open_not_stop(monkeypatch, strategy_config, cost_rates):
@@ -72,6 +106,19 @@ def test_synthetic_mode_is_propagated(monkeypatch, strategy_config, cost_rates):
     result = run_backtest(_bars(), strategy_config, cost_rates, data_mode="synthetic")
     assert result.data_mode == "synthetic"
     assert any("SYNTHETIC DATA" in warning for warning in result.warnings)
+
+
+def test_research_mode_labels_yahoo_price_index_without_claiming_tri(
+    monkeypatch, strategy_config, cost_rates
+):
+    strategy_config["backtest"]["warmup_sessions"] = 0
+    monkeypatch.setattr(backtest_module, "calculate_factors", _fake_factor_frame)
+    result = run_backtest(_bars(), strategy_config, cost_rates, data_mode="research")
+    benchmarks = result.metrics["benchmarks"]
+    assert result.data_mode == "research"
+    assert "nifty_50_price_index_return_pct" in benchmarks
+    assert "nifty_50_tri_return_pct" not in benchmarks
+    assert "not total return" in benchmarks["nifty_50_price_index_basis"]
 
 
 def test_opening_stop_gap_precedes_pending_signal_exit(monkeypatch, strategy_config, cost_rates):

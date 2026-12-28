@@ -79,9 +79,11 @@ def _manifest(root: Path) -> tuple[dict[str, Any], list[ValidationIssue]]:
                 ValidationIssue("MISSING_MANIFEST_FIELD", f"Missing manifest field: {key}")
             )
     mode = manifest.get("data_mode")
-    if mode not in ("historical", "synthetic"):
+    if mode not in ("historical", "research", "synthetic"):
         issues.append(
-            ValidationIssue("INVALID_DATA_MODE", "data_mode must be historical or synthetic")
+            ValidationIssue(
+                "INVALID_DATA_MODE", "data_mode must be historical, research, or synthetic"
+            )
         )
     expected = {"currency": "INR", "timezone": "Asia/Kolkata", "frequency": "1d"}
     if mode == "historical":
@@ -91,6 +93,32 @@ def _manifest(root: Path) -> tuple[dict[str, Any], list[ValidationIssue]]:
             benchmark_series="NIFTY_50_TRI",
             volatility_series="INDIA_VIX",
         )
+        if manifest.get("rights_status") not in {
+            "official_authorized",
+            "licensed_private",
+            "personal_research_only",
+            "commercial_permission_required",
+            "unknown",
+            "blocked",
+        }:
+            issues.append(
+                ValidationIssue("RIGHTS_STATUS", "Historical rights_status is missing or invalid")
+            )
+    elif mode == "research":
+        expected.update(symbol="TCS", exchange="NSE")
+        if manifest.get("benchmark_series") != "NIFTY_50_PRICE_INDEX":
+            issues.append(
+                ValidationIssue(
+                    "BENCHMARK_IDENTITY",
+                    "Research benchmark must identify its NIFTY 50 price-index series explicitly",
+                )
+            )
+        if manifest.get("volatility_series") != "INDIA_VIX":
+            issues.append(
+                ValidationIssue(
+                    "VIX_IDENTITY", "Research volatility series must identify India VIX"
+                )
+            )
         try:
             stamp = datetime.fromisoformat(
                 str(manifest.get("retrieved_at_utc", "")).replace("Z", "+00:00")
@@ -108,7 +136,14 @@ def _manifest(root: Path) -> tuple[dict[str, Any], list[ValidationIssue]]:
         if manifest.get(key) != value:
             issues.append(ValidationIssue("MANIFEST_MISMATCH", f"{key} must be {value}"))
     basis = manifest.get("price_adjustment_basis")
-    if basis not in (
+    if mode == "research" and basis != "as_reported_by_yahoo_unadjusted":
+        issues.append(
+            ValidationIssue(
+                "PRICE_BASIS",
+                "Research Yahoo prices must be labelled as-reported and unadjusted",
+            )
+        )
+    elif mode != "research" and basis not in (
         "split_bonus_adjusted_ohlc",
         "synthetic_consistent_share_basis_no_corporate_actions",
     ):
@@ -221,6 +256,14 @@ def validate_dataset(data_dir: str | Path, minimum_sessions: int = 504) -> Valid
     root = Path(data_dir)
     manifest, issues = _manifest(root)
     warnings: list[str] = []
+    if (
+        manifest.get("data_mode") == "historical"
+        and manifest.get("competition_submission_permitted") is not True
+    ):
+        warnings.append(
+            "Competition submission rights are not attested. Historical data may be used "
+            "only within its recorded terms."
+        )
     frames: dict[str, pd.DataFrame] = {}
     for filename, columns in REQUIRED_FILES.items():
         frame, errors = _read_csv(root / filename, columns)
@@ -368,6 +411,16 @@ def validate_dataset(data_dir: str | Path, minimum_sessions: int = 504) -> Valid
                     "Corporate actions must already be reflected in OHLC and volume",
                 )
             )
+    action_reconciliation = str(
+        manifest.get("corporate_action_reconciliation_status", "unverified")
+    )
+    if mode == "historical" and action_reconciliation != "verified":
+        issues.append(
+            ValidationIssue(
+                "ACTION_RECONCILIATION",
+                "Historical corporate actions are not reconciled against independent evidence",
+            )
+        )
     dividends_path = root / "dividends.csv"
     if not dividends_path.exists() and manifest.get("dividend_treatment") == "separate_cash":
         issues.append(ValidationIssue("MISSING_DIVIDENDS", "separate_cash requires dividends.csv"))
@@ -416,6 +469,45 @@ def validate_dataset(data_dir: str | Path, minimum_sessions: int = 504) -> Valid
         )
     if not dividends_path.exists():
         warnings.append("No dividends.csv; TCS buy-and-hold cannot be verified as total return.")
+    calendar_codes = {"INVALID_CALENDAR", "CALENDAR_MISMATCH", "MISSING_CALENDAR"}
+    calendar_status = (
+        "missing"
+        if not calendar_path.exists()
+        else "failed"
+        if any(issue.code in calendar_codes for issue in issues)
+        else "validated"
+    )
+    benchmark_series = str(manifest.get("benchmark_series", "NIFTY_50_TRI"))
+    benchmark_key = (
+        "nifty_50_price_index_rows"
+        if benchmark_series == "NIFTY_50_PRICE_INDEX"
+        else "nifty_50_tri_rows"
+    )
+    instrument_coverage = {
+        "tcs": {"rows": int(len(prices)), "first": start, "last": end},
+        benchmark_key: int(len(frames.get("benchmark.csv", []))),
+        "benchmark_series": benchmark_series,
+        "india_vix_rows": int(len(frames.get("india_vix.csv", []))),
+        "session_calendar_rows": (
+            int(len(pd.read_csv(calendar_path))) if calendar_path.exists() else 0
+        ),
+    }
     return ValidationReport(
-        mode, len(prices), start, end, sessions, minimum_sessions, issues, warnings
+        mode,
+        len(prices),
+        start,
+        end,
+        sessions,
+        minimum_sessions,
+        issues,
+        warnings,
+        rights_status=manifest.get("rights_status"),
+        competition_submission_permitted=manifest.get("competition_submission_permitted") is True,
+        instrument_coverage=instrument_coverage,
+        source_reliability_status=str(manifest.get("source_reliability_status", "unverified")),
+        corporate_action_reconciliation_status=action_reconciliation,
+        session_calendar_status=calendar_status,
+        cost_evidence_status=str(manifest.get("cost_evidence_status", "not_attached")),
+        dataset_fingerprint=manifest.get("raw_provenance_sha256"),
+        source_retrieved_at_utc=manifest.get("retrieved_at_utc"),
     )

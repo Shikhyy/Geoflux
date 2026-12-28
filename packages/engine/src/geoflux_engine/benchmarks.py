@@ -13,8 +13,11 @@ def benchmark_comparison(
     rates: dict[str, float],
     dividends_available: bool,
     cost_schedule: list[tuple[str, dict[str, float]]] | None = None,
+    benchmark_kind: str = "nifty50_tri",
 ) -> dict[str, Any]:
-    """Compute simple period-matched TCS buy-and-hold and NIFTY TRI references."""
+    """Compute period-matched TCS buy-and-hold and a correctly labelled index reference."""
+    if benchmark_kind not in {"nifty50_tri", "nifty50_price_index"}:
+        raise ValueError(f"Unknown benchmark kind: {benchmark_kind}")
     if data.empty:
         return {"available": False, "reason": "no_evaluation_data"}
     ordered = data.sort_values("date").reset_index(drop=True)
@@ -50,7 +53,7 @@ def benchmark_comparison(
     first_tri = float(first["tri_close"])
     last_tri = float(last["tri_close"])
     nifty_return = (last_tri / first_tri - 1.0) * 100.0 if first_tri > 0 else None
-    return {
+    output = {
         "available": True,
         "period_start": pd.Timestamp(first["date"]).date().isoformat(),
         "period_end": pd.Timestamp(last["date"]).date().isoformat(),
@@ -58,11 +61,15 @@ def benchmark_comparison(
         "tcs_buy_and_hold_net_return_pct": tcs_return,
         "tcs_buy_and_hold_final_equity_inr": tcs_final,
         "tcs_buy_and_hold_dividends_available": bool(dividends_available),
-        "tcs_buy_and_hold_basis": "split_adjusted_prices_plus_cash_dividends"
-        if dividends_available
-        else "price_only_no_dividend_file",
-        "nifty_50_tri_return_pct": nifty_return,
-        "nifty_50_tri_basis": "total_returns_index_price_ratio_no_strategy_costs",
+        "tcs_buy_and_hold_basis": (
+            "Yahoo as-reported OHLC and dividend field; corporate-action completeness unverified"
+            if benchmark_kind == "nifty50_price_index"
+            else (
+                "split_adjusted_prices_plus_cash_dividends"
+                if dividends_available
+                else "price_only_no_dividend_file"
+            )
+        ),
         "tcs_buy_cost_inr": buy_cost.total,
         "tcs_sell_cost_inr": sell_cost.total,
         "tcs_dividends_received_inr": dividends,
@@ -73,3 +80,12 @@ def benchmark_comparison(
             "do not call it a total-return benchmark."
         ),
     }
+    if benchmark_kind == "nifty50_tri":
+        output["nifty_50_tri_return_pct"] = nifty_return
+        output["nifty_50_tri_basis"] = "total_returns_index_price_ratio_no_strategy_costs"
+    else:
+        output["nifty_50_price_index_return_pct"] = nifty_return
+        output["nifty_50_price_index_basis"] = (
+            "Yahoo Finance ^NSEI price-index ratio; unofficial and not total return"
+        )
+    return output

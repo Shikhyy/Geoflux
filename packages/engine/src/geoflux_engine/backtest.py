@@ -104,7 +104,7 @@ def run_backtest(
             f"at least {min_sessions} daily sessions are required"
         )
     warmup = int(strategy_config.get("backtest", {}).get("warmup_sessions", 0))
-    if data_mode == "historical" and warmup:
+    if data_mode != "synthetic" and warmup:
         if len(frame) < min_sessions + warmup:
             raise ValueError(
                 f"Historical dataset requires {min_sessions} evaluated sessions plus "
@@ -123,7 +123,7 @@ def run_backtest(
         frame = frame.loc[pd.to_datetime(frame["date"]) <= pd.Timestamp(eval_end)].copy()
     # Synthetic slices exercise the same pipeline even when shorter than a PS period.
     required_slice = (
-        1 if (data_mode == "historical" and warmup) or data_mode == "synthetic" else min_sessions
+        1 if (data_mode != "synthetic" and warmup) or data_mode == "synthetic" else min_sessions
     )
     if len(frame) < required_slice:
         raise ValueError(
@@ -152,9 +152,13 @@ def run_backtest(
     execution_events: list[dict[str, Any]] = []
     trade_number = 0
 
-    for _, row in frame.iterrows():
+    evaluation_sessions = pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d").tolist()
+    for row_index, (_, row) in enumerate(frame.iterrows()):
         session = pd.Timestamp(row["date"]).normalize()
         session_str = session.date().isoformat()
+        next_session_str = (
+            evaluation_sessions[row_index + 1] if row_index + 1 < len(evaluation_sessions) else None
+        )
         rates = rates_on_date(session_str, cost_rates, cost_schedule or [])
         month_key = session.strftime("%Y-%m")
         if current_month is None:
@@ -440,6 +444,7 @@ def run_backtest(
         )
         decision_record = {
             "date": session_str,
+            "signal_date": session_str,
             "action": decision.action,
             "reason": decision.reason,
             "score": decision.score,
@@ -454,6 +459,16 @@ def run_backtest(
             "execution_eligible_from": "next_session_open"
             if decision.action in {"BUY", "SELL"}
             else None,
+            "execution_eligible_date": next_session_str
+            if decision.action in {"BUY", "SELL"}
+            else None,
+            "execution_status": (
+                "NEXT_SESSION_OPEN"
+                if decision.action in {"BUY", "SELL"} and next_session_str is not None
+                else "NO_NEXT_SESSION_IN_EVALUATION"
+                if decision.action in {"BUY", "SELL"}
+                else "NOT_APPLICABLE"
+            ),
         }
         decisions.append(decision_record)
 
@@ -469,6 +484,8 @@ def run_backtest(
             decisions[-1]["action"] = "STAY OUT"
             decisions[-1]["reason"] = "NO_REENTRY_ON_EXIT_SESSION"
             decisions[-1]["execution_eligible_from"] = None
+            decisions[-1]["execution_eligible_date"] = None
+            decisions[-1]["execution_status"] = "NOT_APPLICABLE"
         elif (
             decision.action == "BUY"
             and position is None
@@ -486,6 +503,9 @@ def run_backtest(
             ):
                 decisions[-1]["action"] = "STAY OUT"
                 decisions[-1]["reason"] = "POSITION_SIZE_INPUT_UNAVAILABLE"
+                decisions[-1]["execution_eligible_from"] = None
+                decisions[-1]["execution_eligible_date"] = None
+                decisions[-1]["execution_status"] = "NOT_APPLICABLE"
             else:
                 stop_price = close_price - atr_multiple * float(atr)
                 risk_budget = net_liquidation_equity * planned_risk_rate
@@ -493,6 +513,8 @@ def run_backtest(
                     decisions[-1]["action"] = "STAY OUT"
                     decisions[-1]["reason"] = "INVALID_STOP_PRICE"
                     decisions[-1]["execution_eligible_from"] = None
+                    decisions[-1]["execution_eligible_date"] = None
+                    decisions[-1]["execution_status"] = "NOT_APPLICABLE"
                     continue
                 estimated_buy = apply_slippage(close_price, "buy", rates)
                 exposure_quantity = int((net_liquidation_equity * exposure_cap) / estimated_buy)
@@ -516,6 +538,9 @@ def run_backtest(
                 if quantity <= 0:
                     decisions[-1]["action"] = "STAY OUT"
                     decisions[-1]["reason"] = "NO_VALID_POSITION_SIZE"
+                    decisions[-1]["execution_eligible_from"] = None
+                    decisions[-1]["execution_eligible_date"] = None
+                    decisions[-1]["execution_status"] = "NOT_APPLICABLE"
                 else:
                     pending_entry = {
                         "signal_date": session_str,
@@ -578,7 +603,12 @@ def run_backtest(
         start_date = end_date = ""
     total_return_pct = (final_equity / initial_capital - 1.0) * 100.0
     metrics["benchmarks"] = benchmark_comparison(
-        frame, initial_capital, cost_rates, dividends_available, cost_schedule
+        frame,
+        initial_capital,
+        cost_rates,
+        dividends_available,
+        cost_schedule,
+        benchmark_kind="nifty50_price_index" if data_mode == "research" else "nifty50_tri",
     )
     metrics["monthly_profit_target_pct"] = monthly_target * 100.0
     metrics["months_target_achieved"] = len(
