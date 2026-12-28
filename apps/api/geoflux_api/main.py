@@ -64,6 +64,21 @@ def data_status() -> dict[str, Any]:
             "available": False,
             "data_mode": "not_connected",
             "path_configured": True,
+            "instrument_coverage": {
+                "tcs": {"rows": 0, "first": None, "last": None},
+                "nifty_50_tri_rows": 0,
+                "india_vix_rows": 0,
+                "session_calendar_rows": 0,
+            },
+            "source_reliability_status": "unverified",
+            "rights_status": "unknown",
+            "competition_submission_permitted": False,
+            "corporate_action_reconciliation_status": "unavailable",
+            "session_calendar_status": "unavailable",
+            "cost_evidence_status": "not_attached",
+            "holdout_registration_status": "not_checked",
+            "dataset_fingerprint": None,
+            "source_retrieved_at_utc": None,
             "message": (
                 "No data folder is configured. Add authorized source files "
                 "using docs/DATA_CONTRACTS.md."
@@ -77,6 +92,8 @@ def data_status() -> dict[str, Any]:
     payload["message"] = (
         "Synthetic fixture only"
         if report.data_mode == "synthetic"
+        else "Unofficial research data (Yahoo Finance)"
+        if report.data_mode == "research"
         else (
             "Data validated and PS-ready"
             if report.ready_for_ps

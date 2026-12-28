@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Literal
 
@@ -16,8 +18,17 @@ from geoflux_research.service import (
 from pydantic import BaseModel, ConfigDict, Field
 
 from .analytics import tcs_analytics
+from .blockscout import lookup_address
+from .defi_snapshots import PRODUCTS, get_snapshot
 from .intelligence import ContextKind, get_context
 from .macro_views import labor_inflation_regime
+from .quant_lab import (
+    covariance_and_frontier,
+    market_making_quote_sim,
+    monte_carlo_bootstrap,
+    spread_pairs_monitor,
+    walk_forward_pre_holdout,
+)
 from .research_library import LibraryKind, get_library
 
 
@@ -96,6 +107,19 @@ def create_research_router(
         payload = registry().get(run_id)
         if payload is None:
             raise HTTPException(404, detail={"code": "RUN_NOT_FOUND", "message": "Run not found"})
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1" and payload.get("data_mode") == "historical":
+            manifest = payload.get("manifest", {})
+            if not (
+                manifest.get("competition_submission_permitted") is True
+                and manifest.get("rights_status") in {"official_authorized", "licensed_private"}
+            ):
+                raise HTTPException(
+                    403,
+                    detail={
+                        "code": "DATA_RIGHTS_BLOCKED",
+                        "message": "Historical results are not cleared for public serving",
+                    },
+                )
         return payload
 
     def run_simulation(split: str) -> dict[str, Any]:
@@ -103,14 +127,46 @@ def create_research_router(
             raise HTTPException(
                 503, detail={"code": "DATA_UNAVAILABLE", "message": "Configure a data folder first"}
             )
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            validation = validate_dataset(data_dir)
+            if validation.data_mode == "historical" and not validation.ready_for_ps:
+                raise HTTPException(
+                    403,
+                    detail={
+                        "code": "DATA_RIGHTS_BLOCKED",
+                        "message": "Historical runs are not cleared for public serving",
+                    },
+                )
         try:
             return execute_run(data_dir, split, config_path, costs_path, registry_path)
         except (ValueError, OSError) as exc:
             raise HTTPException(422, detail={"code": "RUN_REJECTED", "message": str(exc)}) from exc
 
+    def contextual(kind: ContextKind) -> dict[str, Any]:
+        context = get_context(kind)
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") != "1" or context.get("data_mode") == "synthetic":
+            return context
+        if kind == "macro":
+            allowed = [
+                item for item in context["items"] if item.get("source_id") in {"worldbank", "cftc"}
+            ]
+            if allowed:
+                return {**context, "items": allowed, "source_status": "partial_public_sources"}
+        return {
+            **context,
+            "items": [],
+            "data_mode": "blocked_by_rights",
+            "source_status": "blocked_by_rights",
+            "message": f"Public display rights for {kind} sources have not been reviewed.",
+        }
+
     @router.get("/backtests", response_model=dict[str, list[RunSummary]])
     def history() -> dict[str, Any]:
-        return {"items": registry().history()}
+        rows = registry().history()
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            for row in rows:
+                get_run(row["run_id"])
+        return {"items": rows}
 
     @router.post("/backtests", response_model=RunReport)
     def start_run(request: RunRequest) -> dict[str, Any]:
@@ -157,11 +213,19 @@ def create_research_router(
     @router.get("/decision/latest")
     def decision_latest() -> dict[str, Any]:
         rows = registry().history()
+        # A recently saved development run can end before an existing validation
+        # run. Prefer the latest evaluated session and keep holdout out of browsing.
+        rows = sorted(
+            (row for row in rows if row.get("split") != "holdout"),
+            key=lambda row: row.get("end_date") or "",
+            reverse=True,
+        )
         run = next(
             (
                 payload
                 for row in rows
                 if (payload := get_run(row["run_id"]))["manifest"].get("run_kind") == "base"
+                and payload.get("decisions")
             ),
             None,
         )
@@ -172,11 +236,20 @@ def create_research_router(
             "available": bool(decisions),
             "data_mode": run["data_mode"],
             "run_id": run["run_id"],
+            "split": run["split"],
             "decision": decisions[-1] if decisions else None,
             "reason": None if decisions else "NO_DECISIONS",
         }
 
     def diagnostics(kind: str, request: DiagnosticRequest) -> dict[str, Any]:
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "DATA_RIGHTS_BLOCKED",
+                    "message": "Public diagnostics are disabled until data rights are cleared",
+                },
+            )
         if not data_dir.is_dir():
             raise HTTPException(
                 503, detail={"code": "DATA_UNAVAILABLE", "message": "Configure a data folder first"}
@@ -209,6 +282,21 @@ def create_research_router(
                 "issues": validation.to_dict()["issues"],
             }
         data, manifest = load_market_data(data_dir)
+        if (
+            os.getenv("GEOFLUX_PUBLIC_SERVING") == "1"
+            and manifest.get("data_mode") == "historical"
+            and not (
+                manifest.get("competition_submission_permitted") is True
+                and manifest.get("rights_status") in {"official_authorized", "licensed_private"}
+            )
+        ):
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "DATA_RIGHTS_BLOCKED",
+                    "message": "Historical observations are not cleared for public serving",
+                },
+            )
         # Historical holdout observations are deliberately excluded from browsing.
         if manifest.get("data_mode") != "synthetic":
             data = data[data["date"] < "2024-01-01"]
@@ -240,6 +328,21 @@ def create_research_router(
                 "seasonality": [],
             }
         data, manifest = load_market_data(data_dir)
+        if (
+            os.getenv("GEOFLUX_PUBLIC_SERVING") == "1"
+            and manifest.get("data_mode") == "historical"
+            and not (
+                manifest.get("competition_submission_permitted") is True
+                and manifest.get("rights_status") in {"official_authorized", "licensed_private"}
+            )
+        ):
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "DATA_RIGHTS_BLOCKED",
+                    "message": "Historical analytics are not cleared for public serving",
+                },
+            )
         if manifest.get("data_mode") != "synthetic":
             data = data[data["date"] < "2024-01-01"]
         return tcs_analytics(data, str(manifest.get("data_mode")), str(manifest.get("provider")))
@@ -266,11 +369,11 @@ def create_research_router(
 
     @router.get("/events")
     def events() -> dict[str, Any]:
-        return get_context("events")
+        return contextual("events")
 
     @router.get("/events/{event_id}")
     def event_detail(event_id: str) -> dict[str, Any]:
-        context = get_context("events")
+        context = contextual("events")
         for item in context["items"]:
             if item["id"] == event_id:
                 return {"item": item, "data_mode": context["data_mode"]}
@@ -288,37 +391,178 @@ def create_research_router(
 
     @router.get("/macro")
     def macro() -> dict[str, Any]:
-        return get_context("macro")
+        return contextual("macro")
 
     @router.get("/macro/regime")
     def macro_regime() -> dict[str, Any]:
-        return labor_inflation_regime(get_context("macro"))
+        return labor_inflation_regime(contextual("macro"))
 
     @router.get("/library/{kind}")
     def library(kind: LibraryKind) -> dict[str, Any]:
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            return {
+                "items": [],
+                "data_mode": "blocked_by_rights",
+                "source_status": "blocked_by_rights",
+                "message": (
+                    "User-supplied research rights have not been reviewed for public serving."
+                ),
+            }
         return get_library(kind)
 
     @router.get("/onchain")
     def onchain() -> dict[str, Any]:
-        return get_context("onchain")
+        return contextual("onchain")
+
+    @router.get("/onchain/{chain}/{address}")
+    def onchain_address(chain: str, address: str) -> dict[str, Any]:
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "DATA_RIGHTS_BLOCKED",
+                    "message": "Blockscout public display terms require review",
+                },
+            )
+        try:
+            return lookup_address(chain, address)
+        except ValueError as exc:
+            raise HTTPException(
+                422, detail={"code": "ADDRESS_LOOKUP_REJECTED", "message": str(exc)}
+            ) from exc
+        except OSError as exc:
+            raise HTTPException(
+                503,
+                detail={
+                    "code": "BLOCKSCOUT_UNAVAILABLE",
+                    "message": "Configured explorer did not return a usable response",
+                },
+            ) from exc
+
+    @router.get("/defi/{product}")
+    def defi_product(product: str) -> dict[str, Any]:
+        if product not in PRODUCTS:
+            raise HTTPException(404, detail="Unknown DeFi product")
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            return {
+                "items": [],
+                "data_mode": "blocked_by_rights",
+                "source_status": "blocked_by_rights",
+                "provider": "defillama",
+                "rights_status": "provider_terms_review",
+                "message": "Review provider terms before serving this snapshot publicly.",
+            }
+        return get_snapshot(product)
 
     @router.get("/prediction-markets")
     def prediction_markets() -> dict[str, Any]:
-        return get_context("prediction_markets")
+        return contextual("prediction_markets")
 
     @router.get("/sources")
     def sources() -> dict[str, Any]:
         kinds: tuple[ContextKind, ...] = ("events", "macro", "onchain", "prediction_markets")
-        return {
-            "items": [
+        # Provider calls can each take several seconds. Inspect them concurrently.
+        with ThreadPoolExecutor(max_workers=len(kinds)) as executor:
+            contexts = list(executor.map(get_context, kinds))
+        items = [
+            {
+                "kind": kind,
+                "source_status": context["source_status"],
+                "data_mode": context["data_mode"],
+                "as_of": context["as_of"],
+                "provider_status": context.get("provider_status", {}),
+                "rights_status": {
+                    "events": "publisher_terms_review",
+                    "macro": "mixed_provider_terms",
+                    "onchain": "provider_terms_review",
+                    "prediction_markets": "terms_and_jurisdiction_review",
+                }[kind],
+            }
+            for kind, context in zip(kinds, contexts, strict=True)
+        ]
+        if os.getenv("GEOFLUX_PUBLIC_SERVING") == "1":
+            items.extend(
                 {
-                    "kind": kind,
-                    "source_status": (context := get_context(kind))["source_status"],
-                    "data_mode": context["data_mode"],
-                    "as_of": context["as_of"],
+                    "kind": f"defillama_{product}",
+                    "source_status": "blocked_by_rights",
+                    "data_mode": "blocked_by_rights",
+                    "as_of": None,
+                    "rights_status": "provider_terms_review",
                 }
-                for kind in kinds
-            ]
+                for product in PRODUCTS
+            )
+        else:
+            with ThreadPoolExecutor(max_workers=len(PRODUCTS)) as executor:
+                snapshots = list(executor.map(get_snapshot, PRODUCTS))
+            items.extend(
+                {
+                    "kind": f"defillama_{product}",
+                    "source_status": snapshot["source_status"],
+                    "data_mode": snapshot["data_mode"],
+                    "as_of": snapshot.get("retrieved_at"),
+                    "rights_status": snapshot.get("rights_status"),
+                    "error": snapshot.get("error"),
+                }
+                for product, snapshot in zip(PRODUCTS, snapshots, strict=True)
+            )
+        return {"items": items}
+
+    @router.get("/quant-lab/monte-carlo/{run_id}")
+    def quant_monte_carlo(
+        run_id: str,
+        iterations: int = Query(500, ge=100, le=2000),
+    ) -> dict[str, Any]:
+        run = get_run(run_id)
+        return {
+            "run_id": run_id,
+            "data_mode": run["data_mode"],
+            **monte_carlo_bootstrap(
+                run.get("trades", []),
+                float(run.get("initial_capital", 1_000_000.0)),
+                iterations=iterations,
+            ),
+        }
+
+    @router.get("/quant-lab/overview")
+    def quant_lab_overview(
+        gamma: float = Query(0.1, gt=0.0, le=2.0),
+        max_inventory: int = Query(5, ge=1, le=50),
+    ) -> dict[str, Any]:
+        if not data_dir.is_dir():
+            return {"available": False, "data_mode": "not_connected"}
+        validation = validate_dataset(data_dir)
+        if not validation.ok:
+            return {"available": False, "data_mode": "unavailable"}
+        data, manifest = load_market_data(data_dir)
+        data_mode = str(manifest.get("data_mode", "unverified"))
+        if (
+            os.getenv("GEOFLUX_PUBLIC_SERVING") == "1"
+            and data_mode == "historical"
+            and not (
+                manifest.get("competition_submission_permitted") is True
+                and manifest.get("rights_status") in {"official_authorized", "licensed_private"}
+            )
+        ):
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "DATA_RIGHTS_BLOCKED",
+                    "message": "Historical quant research is not cleared for public serving",
+                },
+            )
+        if data_mode != "synthetic":
+            data = data[data["date"] < "2024-01-01"]
+        return {
+            "available": True,
+            "data_mode": data_mode,
+            "source": manifest.get("provider"),
+            "competition_core_isolated": True,
+            "covariance_frontier": covariance_and_frontier(data),
+            "spread_monitor": spread_pairs_monitor(data),
+            "walk_forward": walk_forward_pre_holdout(data, config_path, costs_path, data_mode),
+            "market_making": market_making_quote_sim(
+                data, gamma=gamma, max_inventory=max_inventory
+            ),
         }
 
     return router
