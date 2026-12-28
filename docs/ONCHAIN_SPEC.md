@@ -65,3 +65,7 @@ Verified source presence, proxy pattern, implementation address, admin/owner rol
 - Address labels can be wrong or outdated; expose source and confidence.
 - Handle reorgs and finality; do not treat an unfinalized block as immutable.
 - Respect chain-provider terms and applicable privacy/legal requirements.
+
+## Current implementation
+
+Current connected views cover bounded DeFiLlama chain/protocol TVL, stablecoin supply, DEX volume and fee snapshots, plus on-demand Blockscout address/token balances and ERC-20 transfer records on Ethereum and Base. Gamma discovery and CLOB book summaries are under the separate Prediction Markets view. Bridge matching, contract verification, persistent wallet watchlists, and complete transfer-history pagination remain unavailable. Public serving of these unreviewed provider records is blocked by the API rights gate. See [on-chain implementation notes](ONCHAIN_INTELLIGENCE.md).

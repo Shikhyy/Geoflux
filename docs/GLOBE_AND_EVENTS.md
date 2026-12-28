@@ -75,3 +75,9 @@ Relationships must be typed and evidence-backed. Distinguish `observed`, `source
 - Use event IDs rather than embedding source text in 3D objects.
 - Do not expose API keys in the browser.
 - Do not retain unnecessary personal data from news content; avoid person-level profiling.
+
+## Current implementation
+
+World Pulse uses `world-atlas` 2.0.2 geometry derived from Natural Earth 4.1.0 at 1:110m. GDELT DOC currently supplies article discovery metadata, headline and URL, not verified coordinates. The normalizer preserves reports in deterministic candidate story groups and creates `mentions` edges only for explicit catalogue asset names. It leaves location unknown when evidence is absent. See [event intelligence](EVENT_INTELLIGENCE.md).
+
+The `/events` map renders only coordinates explicitly supplied by a trusted event adapter. With the current GDELT DOC adapter, headline cards can load while the globe has zero markers; the page states that no coordinates were supplied and does not convert headline mentions into event locations. GDELT GEO is not used as a production dependency because its location-mention output is not an event-occurrence feed. The globe remains interactive and the event list remains usable when location data is unavailable.
