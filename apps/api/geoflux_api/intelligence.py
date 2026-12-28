@@ -8,11 +8,14 @@ import math
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from pydantic import BaseModel, Field, ValidationError
+
+from .event_intelligence import mentioned_assets, story_groups
+from .prediction_data import book_summary, market_pages
 
 ContextKind = Literal["events", "macro", "onchain", "prediction_markets"]
 ROOT = Path(__file__).resolve().parents[3]
@@ -46,6 +49,15 @@ class ExposureRelationship(BaseModel):
     rationale: str
 
 
+class ArticleEvidence(BaseModel):
+    id: str
+    title: str
+    source_url: str
+    publisher: str | None = None
+    published_at: datetime | None = None
+    discovered_at: datetime | None = None
+
+
 class EventItem(ContextItem):
     kind: Literal["event"] = "event"
     event_type: str = "article_discovery"
@@ -58,6 +70,8 @@ class EventItem(ContextItem):
     publisher: str | None = None
     occurrence_at: datetime | None = None
     cluster_id: str | None = None
+    cluster_sources: list[ArticleEvidence] = Field(default_factory=list)
+    publisher_count: int = 0
     relationships: list[ExposureRelationship] = Field(default_factory=list)
 
 
@@ -87,6 +101,12 @@ class PredictionItem(ContextItem):
     best_bid: float | None = None
     best_ask: float | None = None
     resolution_criteria: str | None = None
+    token_ids: list[str] = Field(default_factory=list)
+    end_at: datetime | None = None
+    volume_usd: float | None = None
+    spread: float | None = None
+    book_summary: list[dict[str, Any]] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
 
 
 ITEM_TYPES: dict[ContextKind, type[ContextItem]] = {
@@ -99,6 +119,17 @@ ITEM_TYPES: dict[ContextKind, type[ContextItem]] = {
 
 def _json(url: str) -> Any:
     with urlopen(url, timeout=8) as response:
+        return json.load(response)
+
+
+def _json_post(url: str, payload: Any) -> Any:
+    request = Request(
+        url,
+        data=json.dumps(payload, allow_nan=False).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": "GEOFLUX-local-research/1.0"},
+        method="POST",
+    )
+    with urlopen(request, timeout=8) as response:
         return json.load(response)
 
 
@@ -156,32 +187,47 @@ def normalize_events(payload: Any, now: datetime) -> list[ContextItem]:
                 publisher=article.get("domain"),
             )
         )
-    # Similar headlines are grouped as story candidates, never as confirmed events.
-    # Retain every article and its URL so evidence remains inspectable.
+    # Keep each article and its evidence even when headlines group together.
     event_items = [item for item in items if isinstance(item, EventItem)]
-    representatives: list[tuple[set[str], EventItem]] = []
-    for item in sorted(event_items, key=lambda event: event.id):
-        words = set(item.title.lower().split())
-        cluster_id = None
-        for previous_words, previous in representatives:
-            union = words | previous_words
-            if union and len(words & previous_words) / len(union) >= 0.85:
-                if (
-                    item.observed_at
-                    and previous.observed_at
-                    and abs(item.observed_at - previous.observed_at) > timedelta(days=2)
-                ):
-                    continue
-                cluster_id = previous.cluster_id
-                break
-        item.cluster_id = cluster_id or _id("story", item.id)
-        if not cluster_id:
-            representatives.append((words, item))
+    for group in story_groups(event_items):
+        cluster_id = _id("story", group[0].id)
+        sources = [
+            ArticleEvidence(
+                id=article.id,
+                title=article.title,
+                source_url=article.source_url,
+                publisher=article.publisher,
+                published_at=article.published_at,
+                discovered_at=article.observed_at,
+            )
+            for article in group
+        ]
+        publishers = {article.publisher.casefold() for article in group if article.publisher}
+        for item in group:
+            item.cluster_id = cluster_id
+            item.cluster_sources = sources
+            item.publisher_count = len(publishers)
+            item.relationships = [
+                ExposureRelationship(
+                    target_id=asset,
+                    target_label=asset,
+                    relationship_type="mentions",
+                    epistemic_status="observed",
+                    evidence_url=item.source_url,
+                    rationale=(
+                        f"Headline explicitly contains {alias}; no market effect is established."
+                    ),
+                )
+                for asset, alias in mentioned_assets(item.title)
+            ]
     return items
 
 
 FRED_SERIES = {
     "DFF": ("Effective federal funds rate", "percent", "daily"),
+    "DGS2": ("US 2-year Treasury yield", "percent", "daily"),
+    "DGS10": ("US 10-year Treasury yield", "percent", "daily"),
+    "T10YIE": ("US 10-year breakeven inflation", "percent", "daily"),
     "UNRATE": ("US unemployment rate", "percent", "monthly"),
     "CPIAUCSL": ("US consumer price index", "index 1982–1984=100", "monthly"),
 }
@@ -262,6 +308,11 @@ def normalize_polymarket(payload: Any, now: datetime) -> list[ContextItem]:
             or not isinstance(row.get("question"), str)
         ):
             continue
+        if row.get("closed") is True or row.get("active") is False:
+            continue
+        end_at = _time(row.get("endDate"))
+        if end_at is not None and end_at <= now:
+            continue
         outcomes = [str(v) for v in _list(row.get("outcomes"))]
         prices = [_number(v) for v in _list(row.get("outcomePrices"))]
         if len(outcomes) != len(prices) or not outcomes:
@@ -269,6 +320,10 @@ def normalize_polymarket(payload: Any, now: datetime) -> list[ContextItem]:
         if any(p is not None and not 0 <= p <= 1 for p in prices):
             continue
         market_id = str(row["id"])
+        bid, ask = _number(row.get("bestBid")), _number(row.get("bestAsk"))
+        bid = bid if bid is not None and 0 <= bid <= 1 else None
+        ask = ask if ask is not None and 0 <= ask <= 1 else None
+        token_ids = [str(v) for v in _list(row.get("clobTokenIds")) if str(v).isdigit()]
         items.append(
             PredictionItem(
                 id=f"polymarket-{market_id}",
@@ -281,9 +336,13 @@ def normalize_polymarket(payload: Any, now: datetime) -> list[ContextItem]:
                 outcomes=outcomes,
                 outcome_prices=prices,
                 liquidity_usd=_number(row.get("liquidityNum", row.get("liquidity"))),
-                best_bid=_number(row.get("bestBid")),
-                best_ask=_number(row.get("bestAsk")),
+                best_bid=bid,
+                best_ask=ask,
                 resolution_criteria=row.get("description"),
+                token_ids=token_ids if len(token_ids) == len(outcomes) else [],
+                end_at=end_at,
+                volume_usd=_number(row.get("volumeNum", row.get("volume"))),
+                spread=ask - bid if bid is not None and ask is not None and ask >= bid else None,
             )
         )
     return items
@@ -326,9 +385,40 @@ def _fetch(kind: ContextKind, now: datetime) -> list[ContextItem]:
         return items
     if kind == "onchain":
         return normalize_llama(_json("https://api.llama.fi/tvl/aave-v3"), now)
-    return normalize_polymarket(
-        _json("https://gamma-api.polymarket.com/markets?limit=20&active=true&closed=false"), now
-    )
+    prediction_items: list[PredictionItem] = []
+    for item in normalize_polymarket(market_pages(_json), now):
+        if isinstance(item, PredictionItem):
+            prediction_items.append(item)
+    token_ids = list(dict.fromkeys(token for item in prediction_items for token in item.token_ids))[
+        :40
+    ]
+    if token_ids:
+        try:
+            books = _json_post(
+                "https://clob.polymarket.com/books", [{"token_id": token} for token in token_ids]
+            )
+            if isinstance(books, list):
+                by_token = {}
+                for book in books:
+                    if not isinstance(book, dict) or not isinstance(book.get("asset_id"), str):
+                        continue
+                    token = book["asset_id"]
+                    by_token[token] = book_summary(book, token)
+                for item in prediction_items:
+                    summaries = [by_token[token] for token in item.token_ids if token in by_token]
+                    if summaries:
+                        first = by_token.get(item.token_ids[0])
+                        if first:
+                            item.best_bid = first["best_bid"]
+                            item.best_ask = first["best_ask"]
+                            item.spread = first["spread"]
+                        item.book_summary = summaries
+                    else:
+                        item.warnings.append("Order book unavailable at retrieval time")
+        except (OSError, ValueError, TypeError):
+            for item in prediction_items:
+                item.warnings.append("Order book unavailable at retrieval time")
+    return cast(list[ContextItem], prediction_items)
 
 
 # Cache successful provider responses for a short period. A failed refresh can
@@ -364,6 +454,10 @@ def get_context(kind: ContextKind) -> dict[str, Any]:
     enabled = {
         part.strip().lower() for part in os.getenv("GEOFLUX_CONTEXT_PROVIDERS", "").split(",")
     }
+    if kind == "macro":
+        from .macro_providers import macro_context
+
+        return macro_context(now, enabled, _json)
     if PROVIDERS[kind] not in enabled:
         return base
     previous = _cache.get(kind)

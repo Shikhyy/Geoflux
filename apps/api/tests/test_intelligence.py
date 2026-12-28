@@ -88,6 +88,72 @@ def test_prediction_market_prices_and_criteria():
     assert items[0].resolution_criteria == "Resolution criteria"
 
 
+def test_prediction_active_filter_token_identity_and_spread():
+    items = context.normalize_polymarket(
+        [
+            {
+                "id": "1",
+                "question": "Active?",
+                "active": True,
+                "closed": False,
+                "outcomes": '["Yes","No"]',
+                "outcomePrices": '["0.5","0.5"]',
+                "clobTokenIds": '["123","456"]',
+                "bestBid": "0.48",
+                "bestAsk": "0.52",
+                "volumeNum": "1000",
+                "endDate": "2027-01-01T00:00:00Z",
+            },
+            {
+                "id": "2",
+                "question": "Closed?",
+                "active": False,
+                "outcomes": '["Yes"]',
+                "outcomePrices": '["0.5"]',
+            },
+        ],
+        NOW,
+    )
+    assert len(items) == 1
+    assert isinstance(items[0], context.PredictionItem)
+    assert items[0].token_ids == ["123", "456"]
+    assert items[0].spread == pytest.approx(0.04)
+    assert items[0].volume_usd == 1000
+
+
+def test_prediction_keyset_pagination_is_bounded_and_deduplicated():
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        return {
+            "markets": [{"id": "1"}, {"id": "2"}]
+            if len(calls) == 1
+            else [{"id": "2"}, {"id": "3"}],
+            "next_cursor": "cursor" if len(calls) == 1 else "cursor",
+        }
+
+    rows = context.market_pages(fetch, pages=5)
+    assert [row["id"] for row in rows] == ["1", "2", "3"]
+    assert len(calls) == 2
+
+
+def test_order_book_checks_token_and_computes_best_levels():
+    summary = context.book_summary(
+        {
+            "asset_id": "12",
+            "bids": [{"price": "0.4", "size": "8"}, {"price": "0.5", "size": "2"}],
+            "asks": [{"price": "0.7", "size": "3"}, {"price": "0.6", "size": "4"}],
+        },
+        "12",
+    )
+    assert summary["best_bid"] == 0.5
+    assert summary["best_ask"] == 0.6
+    assert summary["spread"] == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="mismatch"):
+        context.book_summary({"asset_id": "13"}, "12")
+
+
 def test_disabled_and_fixture_modes_are_explicit(monkeypatch):
     monkeypatch.delenv("GEOFLUX_CONTEXT_PROVIDERS", raising=False)
     monkeypatch.delenv("GEOFLUX_CONTEXT_FIXTURE", raising=False)
