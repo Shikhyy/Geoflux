@@ -1,0 +1,17 @@
+[
+  {
+    "id": "fixture-macro-001",
+    "kind": "macro",
+    "title": "Synthetic policy rate",
+    "source_id": "synthetic-fixture",
+    "source_url": "https://example.org/geoflux-fixtures/policy-rate",
+    "observed_at": "2025-01-15T00:00:00Z",
+    "published_at": null,
+    "ingested_at": "2025-01-16T00:00:00Z",
+    "frequency": "daily",
+    "series_id": "FIXTURE_RATE",
+    "value": 4.25,
+    "unit": "percent",
+    "vintage_date": null
+  }
+]

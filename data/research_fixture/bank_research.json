@@ -1,0 +1,24 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-bank_research-001",
+      "title": "Synthetic bank research example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/bank_research",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "institution": "Fixture research desk",
+        "author": null,
+        "summary": "Synthetic research summary for interface testing only.",
+        "topics": [
+          "fixture"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-cot-001",
+      "title": "Synthetic cot example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/cot",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "report_date": "2025-01-14",
+        "contract": "Fixture index",
+        "category": "Fixture category",
+        "long_contracts": 120,
+        "short_contracts": 90,
+        "open_interest": 400
+      }
+    }
+  ]
+}

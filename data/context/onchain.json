@@ -1,0 +1,19 @@
+[
+  {
+    "id": "fixture-chain-001",
+    "kind": "onchain",
+    "title": "Synthetic protocol TVL",
+    "source_id": "synthetic-fixture",
+    "source_url": "https://example.org/geoflux-fixtures/protocol-tvl",
+    "observed_at": "2025-01-15T00:00:00Z",
+    "published_at": null,
+    "ingested_at": "2025-01-16T00:00:00Z",
+    "frequency": "fixture",
+    "protocol": "fixture-protocol",
+    "metric": "tvl",
+    "value": 1000000,
+    "unit": "USD",
+    "chain_id": null,
+    "block_number": null
+  }
+]

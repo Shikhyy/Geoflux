@@ -1,0 +1,23 @@
+# Current retail reference snapshot, checked 2026-12-28. Not a historical tariff.
+source:
+  broker_reference_name: "Zerodha resident individual, CDSL male primary holder, online delivery"
+  url: "https://zerodha.com/charges/"
+  checked_on: "2026-12-28"
+  verification_status: "current_reference_only"
+rates:
+  brokerage_rate: 0.0
+  stt_buy_rate: 0.001
+  stt_sell_rate: 0.001
+  exchange_transaction_rate: 0.000030699
+  ipft_rate: 0.000000001
+  stamp_duty_buy_rate: 0.00015
+  sebi_turnover_rate: 0.000001
+  gst_rate: 0.18
+  dp_charge_per_sell_order_inr: 15.34
+  slippage_bps_per_side: 5.0
+sensitivity:
+  slippage_bps_per_side: [10.0, 20.0]
+notes:
+  - "DP is GST-inclusive, fixed per scrip per sell day; one exit per session in this simulator."
+  - "Exchange and IPFT split follows NSE/FA/73061; do not add IPFT to an inclusive exchange rate."
+  - "Slippage is an assumption. Historical use requires an effective-dated reference schedule."

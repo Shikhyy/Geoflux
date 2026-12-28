@@ -1,0 +1,26 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-flows-001",
+      "title": "Synthetic flows example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/flows",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "chain_id": 1,
+        "transaction_ref": "fixture-transaction",
+        "asset": "FIXTURE",
+        "amount": 25,
+        "from_label": "Fixture A",
+        "to_label": "Fixture B",
+        "label_source": "synthetic-fixture",
+        "label_confidence": null
+      }
+    }
+  ]
+}

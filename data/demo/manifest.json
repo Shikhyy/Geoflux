@@ -1,0 +1,23 @@
+{
+  "data_mode": "synthetic",
+  "symbol": "TCS-SYNTHETIC-FIXTURE",
+  "exchange": "NSE-SIMULATED",
+  "currency": "INR",
+  "timezone": "Asia/Kolkata",
+  "provider": "scripts/generate_synthetic_fixture.py",
+  "retrieved_at_utc": "not_applicable_synthetic",
+  "license_or_terms_url": "not_applicable_synthetic_generated_data",
+  "price_adjustment_basis": "synthetic_consistent_share_basis_no_corporate_actions",
+  "volume_adjustment_basis": "synthetic_shares_per_session",
+  "dividend_treatment": "synthetic_ex_date_accrual_rows",
+  "coverage_start": "2020-01-02",
+  "coverage_end": "2023-06-14",
+  "files": {
+    "prices.csv": "774c025400258395bd941b703c4c7ac9e52413e167ddafe3b4e53c81464bc7ea",
+    "benchmark.csv": "5eb75c3ad8c4e90a6aafb39da3c18cf584de9e2f13767fd33b21f32b2401db1f",
+    "india_vix.csv": "3554f7cced67d2b32000f28fd8d68b6a1b96955b4a776f38a5e8ed0d61fefac7",
+    "dividends.csv": "c198f09202059868e3449b2c0ec22cee2824fb4332d93b6653b4654d56ef023a"
+  },
+  "warning": "Synthetic fixture. Not actual TCS/NSE/India VIX/NIFTY observations. Do not use for performance claims.",
+  "frequency": "1d"
+}

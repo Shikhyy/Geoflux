@@ -1,0 +1,23 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-stablecoins-001",
+      "title": "Synthetic stablecoins example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/stablecoins",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "asset": "FIXTURE",
+        "chain_id": 1,
+        "circulating_supply": 1000,
+        "supply_unit": "FIXTURE",
+        "peg_usd": 1.0
+      }
+    }
+  ]
+}

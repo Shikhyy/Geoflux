@@ -1,0 +1,23 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-wallet-001",
+      "title": "Synthetic wallet example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/wallet",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "chain_id": 1,
+        "public_address": "fixture-address",
+        "asset": "FIXTURE",
+        "balance": 10,
+        "block_number": 100
+      }
+    }
+  ]
+}

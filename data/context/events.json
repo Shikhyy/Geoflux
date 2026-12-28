@@ -1,0 +1,47 @@
+[
+  {
+    "id": "fixture-event-001",
+    "kind": "event",
+    "title": "Synthetic policy briefing in Mumbai",
+    "source_id": "synthetic-fixture",
+    "source_url": "https://example.org/geoflux-fixtures/policy-briefing",
+    "observed_at": "2025-01-15T08:00:00Z",
+    "published_at": "2025-01-15T08:15:00Z",
+    "ingested_at": "2025-01-15T08:20:00Z",
+    "frequency": "fixture",
+    "event_type": "policy",
+    "location_type": "event_location",
+    "latitude": 19.076,
+    "longitude": 72.8777,
+    "location_confidence": null,
+    "publisher": "Synthetic example",
+    "occurrence_at": "2025-01-15T08:00:00Z",
+    "relationships": [
+      {
+        "target_id": "TCS",
+        "target_label": "TCS",
+        "relationship_type": "possible_exposure",
+        "epistemic_status": "inferred",
+        "evidence_url": "https://example.org/geoflux-fixtures/policy-briefing",
+        "rationale": "Illustrative relationship only; no observed market effect."
+      }
+    ]
+  },
+  {
+    "id": "fixture-event-002",
+    "kind": "event",
+    "title": "Synthetic article mentioning London",
+    "source_id": "synthetic-fixture",
+    "source_url": "https://example.org/geoflux-fixtures/article",
+    "observed_at": "2025-01-16T09:00:00Z",
+    "published_at": null,
+    "ingested_at": "2025-01-16T09:10:00Z",
+    "frequency": "fixture",
+    "event_type": "article_discovery",
+    "location_type": "mentioned_location",
+    "latitude": 51.5072,
+    "longitude": -0.1276,
+    "publisher": "Synthetic example",
+    "relationships": []
+  }
+]

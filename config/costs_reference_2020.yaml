@@ -1,0 +1,112 @@
+# Documented reference scenario. Broker terms and tax rates without an evidenced
+# historical start are assumptions when applied backwards. This is not exact billing.
+source:
+  broker_reference_name: "Zerodha resident individual, CDSL male primary holder, online delivery"
+  verification_status: "documented_reference"
+  checked_on: "2026-12-28"
+  valid_through: "2026-12-28"
+  review_notes: >-
+    Exchange/IPFT follows cited NSE circulars using the first member-volume slab before October 2024. The pre-2021 exchange rate is a reference assumption. Broker zero brokerage,
+    GST-inclusive DP fee, GST, SEBI, STT and stamp rates are reference assumptions
+    over this interval where dated broker or statutory evidence is incomplete.
+    No claim of historical contract-note exactness. No account maintenance fees
+    or rounding of statutory charges. Slippage is modeled.
+  rate_sources:
+    brokerage_rate: "https://zerodha.com/charges/ — current online delivery tariff; backcast assumption"
+    stt_buy_rate: "https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf — delivery STT"
+    stt_sell_rate: "https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf — delivery STT"
+    exchange_transaction_rate: "https://nsearchives.nseindia.com/content/circulars/FA46730.pdf ; https://nsearchives.nseindia.com/content/circulars/FA56129.pdf ; https://nsearchives.nseindia.com/content/circulars/FA61137.pdf ; https://nsearchives.nseindia.com/content/circulars/FA64232.pdf ; https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+    ipft_rate: "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf ; https://nsearchives.nseindia.com/content/circulars/FA73061.pdf — prior outflow and revised split"
+    stamp_duty_buy_rate: "https://www.sebi.gov.in/sebi_data/faqfiles/jun-2020/1593534237938.pdf"
+    sebi_turnover_rate: "https://zerodha.com/charges/ ; https://www.sebi.gov.in/web/?file=https%3A%2F%2Fwww.sebi.gov.in%2Fsebi_data%2Fattachdocs%2Fjan-2026%2F1767852346757.pdf"
+    gst_rate: "https://zerodha.com/charges/ — current GST; backcast assumption"
+    dp_charge_per_sell_order_inr: "https://support.zerodha.com/category/account-opening/resident-individual/ri-charges/articles/what-do-dp-charges-mean — current gross fee; backcast assumption"
+    slippage_bps_per_side: "Model assumption in STRATEGY_SPEC.md"
+schedule:
+  - effective_from: "2020-07-01"
+    source: "NSE/FA/46730 prior slab; pre-2021 reference assumption; reference assumptions above"
+    retrieved_at_utc: "2026-12-28T00:00:00Z"
+    rates:
+      brokerage_rate: 0.0
+      stt_buy_rate: 0.001
+      stt_sell_rate: 0.001
+      exchange_transaction_rate: 0.0000325
+      ipft_rate: 0.000000001
+      stamp_duty_buy_rate: 0.00015
+      sebi_turnover_rate: 0.000001
+      gst_rate: 0.18
+      dp_charge_per_sell_order_inr: 15.34
+      slippage_bps_per_side: 5.0
+  - effective_from: "2021-01-01"
+    source: "NSE/FA/46730 first slab; reference assumptions above"
+    retrieved_at_utc: "2026-12-28T00:00:00Z"
+    rates:
+      brokerage_rate: 0.0
+      stt_buy_rate: 0.001
+      stt_sell_rate: 0.001
+      exchange_transaction_rate: 0.0000345
+      ipft_rate: 0.000000001
+      stamp_duty_buy_rate: 0.00015
+      sebi_turnover_rate: 0.000001
+      gst_rate: 0.18
+      dp_charge_per_sell_order_inr: 15.34
+      slippage_bps_per_side: 5.0
+  - effective_from: "2023-04-01"
+    source: "NSE/FA/56129 first slab; reference assumptions above"
+    retrieved_at_utc: "2026-12-28T00:00:00Z"
+    rates:
+      brokerage_rate: 0.0
+      stt_buy_rate: 0.001
+      stt_sell_rate: 0.001
+      exchange_transaction_rate: 0.0000325
+      ipft_rate: 0.000001
+      stamp_duty_buy_rate: 0.00015
+      sebi_turnover_rate: 0.000001
+      gst_rate: 0.18
+      dp_charge_per_sell_order_inr: 15.34
+      slippage_bps_per_side: 5.0
+  - effective_from: "2024-04-01"
+    source: "NSE/FA/61137 first slab; reference assumptions above"
+    retrieved_at_utc: "2026-12-28T00:00:00Z"
+    rates:
+      brokerage_rate: 0.0
+      stt_buy_rate: 0.001
+      stt_sell_rate: 0.001
+      exchange_transaction_rate: 0.0000322
+      ipft_rate: 0.000001
+      stamp_duty_buy_rate: 0.00015
+      sebi_turnover_rate: 0.000001
+      gst_rate: 0.18
+      dp_charge_per_sell_order_inr: 15.34
+      slippage_bps_per_side: 5.0
+  - effective_from: "2024-10-01"
+    source: "NSE/FA/64232 and NSE/FA/73061; broker reference and assumptions above"
+    retrieved_at_utc: "2026-12-28T00:00:00Z"
+    rates:
+      brokerage_rate: 0.0
+      stt_buy_rate: 0.001
+      stt_sell_rate: 0.001
+      exchange_transaction_rate: 0.0000297
+      ipft_rate: 0.000001
+      stamp_duty_buy_rate: 0.00015
+      sebi_turnover_rate: 0.000001
+      gst_rate: 0.18
+      dp_charge_per_sell_order_inr: 15.34
+      slippage_bps_per_side: 5.0
+  - effective_from: "2026-03-01"
+    source: "NSE/FA/73061; broker reference and assumptions above"
+    retrieved_at_utc: "2026-12-28T00:00:00Z"
+    rates:
+      brokerage_rate: 0.0
+      stt_buy_rate: 0.001
+      stt_sell_rate: 0.001
+      exchange_transaction_rate: 0.000030699
+      ipft_rate: 0.000000001
+      stamp_duty_buy_rate: 0.00015
+      sebi_turnover_rate: 0.000001
+      gst_rate: 0.18
+      dp_charge_per_sell_order_inr: 15.34
+      slippage_bps_per_side: 5.0
+sensitivity:
+  slippage_bps_per_side: [10.0, 20.0]
+  fee_multipliers: [1.5, 2.0]

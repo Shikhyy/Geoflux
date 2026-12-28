@@ -1,0 +1,50 @@
+{
+  "data_mode": "historical",
+  "authorized_historical": false,
+  "corporate_actions_complete": false,
+  "dividend_basis": "ex_date_post_action_raw_share",
+  "sources": {
+    "prices": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "TCS_NSE_EQ"
+    },
+    "benchmark": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "NIFTY_50_TRI"
+    },
+    "vix": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "INDIA_VIX"
+    },
+    "sessions": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "NSE_SESSIONS"
+    },
+    "actions": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "TCS_SPLITS_BONUSES"
+    },
+    "dividends": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "TCS_CASH_DIVIDENDS"
+    },
+    "corporate_evidence": {
+      "source_url": "",
+      "retrieved_at_utc": "",
+      "license_or_terms_url": "",
+      "series": "TCS_CORPORATE_ACTIONS"
+    }
+  }
+}

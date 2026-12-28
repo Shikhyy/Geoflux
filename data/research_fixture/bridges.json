@@ -1,0 +1,25 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-bridges-001",
+      "title": "Synthetic bridges example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/bridges",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "protocol": "Fixture bridge",
+        "source_chain_id": 1,
+        "destination_chain_id": 8453,
+        "asset": "FIXTURE",
+        "amount": 5,
+        "state": "pending",
+        "transaction_ref": "fixture-transaction"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "data_mode": "synthetic",
+  "items": [
+    {
+      "id": "fixture-chain-001",
+      "title": "Synthetic chain example",
+      "source_id": "synthetic-fixture",
+      "source_url": "https://example.org/geoflux-fixtures/chain",
+      "observed_at": "2025-01-15T08:00:00Z",
+      "published_at": null,
+      "ingested_at": "2025-01-15T09:00:00Z",
+      "quality_status": "synthetic",
+      "frequency": "fixture",
+      "values": {
+        "chain_id": 1,
+        "chain_name": "Ethereum",
+        "metric": "fixture block count",
+        "value": 100,
+        "unit": "blocks",
+        "block_number": 100
+      }
+    }
+  ]
+}

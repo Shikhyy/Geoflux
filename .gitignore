@@ -1,0 +1,39 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and generated outputs
+/data/inbox/**
+!/data/inbox/README.md
+/data/real/**
+/reports/**
+!/reports/README.md
+*.parquet
+*.duckdb
+*.db
+*.sqlite
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
